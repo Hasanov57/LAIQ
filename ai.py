@@ -37,7 +37,8 @@ def _key() -> str | None:
 def models() -> list[str]:
     first = os.environ.get("GEMINI_MODEL", "").strip()
     chain = [first] if first else []
-    return chain + [m for m in ("gemini-flash-latest", "gemini-2.5-flash") if m != first]
+    fallback = ("gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3.5-flash")
+    return chain + [m for m in fallback if m != first]
 
 
 def status() -> dict:
@@ -49,7 +50,7 @@ def _generate(prompt: str) -> tuple[str, str]:
     from google.genai import types
 
     client = genai.Client(api_key=_key())
-    last = None
+    errors = []
     for m in models():
         try:
             r = client.models.generate_content(
@@ -58,8 +59,8 @@ def _generate(prompt: str) -> tuple[str, str]:
             if r.text:
                 return r.text.strip(), m
         except Exception as e:  # model adı köhnəlib və ya limit: növbətini sına
-            last = e
-    raise RuntimeError(f"Gemini cavab vermədi: {last}")
+            errors.append(f"{m}: {str(e)[:160]}")
+    raise RuntimeError("Gemini cavab vermədi — " + " | ".join(errors))
 
 
 def _brief(s: dict) -> dict:
