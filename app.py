@@ -18,7 +18,8 @@ from pydantic import BaseModel, Field
 
 import ai
 import db
-from scoring import CATEGORIES, all_stats, employee_stats, hours_of, leaderboard, period_range, team_scores
+from scoring import (CATEGORIES, SIZE_LABEL, all_stats, bonus_split, employee_stats, hours_of, leaderboard,
+                     period_range, ring_partners, team_scores, weekly_trend)
 
 ROOT = Path(__file__).resolve().parent
 con = db.connect()
@@ -61,12 +62,24 @@ def overview(period: str | None = None, team: str | None = None):
     p = _period(period)
     with lock:
         stats = all_stats(con, p)
+        trend = weekly_trend(con, p)
+        helps = con.execute("SELECT COUNT(*) FROM help_requests WHERE status='done' AND done_day BETWEEN ? AND ?",
+                            [d.isoformat() for d in period_range(p)]).fetchone()[0]
+    rows = [s for s in stats if not team or s["team"] == team]
+    naive = sorted(rows, key=lambda s: s["kpi"]["tasks"], reverse=True)
     return {
         "boards": {c: leaderboard(stats, c, team) for c in CATEGORIES},
+        "naive": [{"id": s["id"], "name": s["name"], "role": s["role"], "color": s["color"], "tasks": s["kpi"]["tasks"],
+                   "rank": i + 1, "laiq_rank": next(r["rank"] for r in leaderboard(stats, "output", team) if r["id"] == s["id"])}
+                  for i, s in enumerate(naive)],
+        "trend": trend,
+        "composite": sorted([{"id": s["id"], "name": s["name"], "color": s["color"],
+                              "score": round(sum(s["scores"].values()) / 4)} for s in rows],
+                            key=lambda r: r["score"], reverse=True),
         "teams": team_scores(stats),
         "flags": [{"id": s["id"], "name": s["name"], "color": s["color"], **f} for s in stats for f in s["flags"]],
         "totals": {"employees": len(stats), "tasks": sum(s["kpi"]["tasks"] for s in stats),
-                   "kudos": sum(s["kpi"]["kudos"] for s in stats),
+                   "kudos": sum(s["kpi"]["kudos"] for s in stats), "helps": helps,
                    "ontime": round(sum(s["kpi"]["ontime_pct"] for s in stats) / len(stats))},
     }
 
@@ -78,6 +91,8 @@ def employee(emp_id: int, period: str | None = None):
         s = employee_stats(con, _emp(emp_id), p)
         s["comments"] = [dict(r) for r in con.execute(
             "SELECT text, created FROM comments WHERE emp_id=? AND period=? ORDER BY id DESC", (emp_id, p))]
+        s["appeals"] = [dict(r) for r in con.execute(
+            "SELECT * FROM appeals WHERE emp_id=? ORDER BY id DESC", (emp_id,))]
         row = con.execute("SELECT text, source FROM summaries WHERE emp_id=? AND period=?", (emp_id, p)).fetchone()
     s["summary"] = dict(row) if row else None
     return s
@@ -162,6 +177,162 @@ def ask_ai(q: Ask):
         stats = all_stats(con, p)
     text, source = ai.ask(q.question, stats, PERIODS[p])
     return {"text": text, "source": source}
+
+
+# ---------------- Kömək birjası ----------------
+HELP_Q = ("SELECT h.*, r.name AS req_name, r.color AS req_color, r.team AS team, hp.name AS helper_name, "
+          "hp.color AS helper_color FROM help_requests h JOIN employees r ON r.id=h.requester_id "
+          "LEFT JOIN employees hp ON hp.id=h.helper_id ")
+
+
+@app.get("/api/help")
+def help_list():
+    with lock:
+        active = [dict(r) for r in con.execute(HELP_Q + "WHERE status!='done' ORDER BY h.id DESC")]
+        done = [dict(r) for r in con.execute(HELP_Q + "WHERE status='done' ORDER BY done_day DESC, h.id DESC LIMIT 12")]
+        top = [dict(r) for r in con.execute(
+            "SELECT e.id, e.name, e.color, COUNT(*) n FROM help_requests h JOIN employees e ON e.id=h.helper_id "
+            "WHERE status='done' AND done_day>='2026-12-01' GROUP BY e.id ORDER BY n DESC LIMIT 5")]
+    return {"active": active, "done": done, "top": top, "sizes": SIZE_LABEL}
+
+
+class HelpNew(BaseModel):
+    requester_id: int
+    title: str = Field(min_length=3, max_length=120)
+    details: str = Field(default="", max_length=600)
+
+
+@app.post("/api/help")
+def help_new(h: HelpNew):
+    _emp(h.requester_id)
+    with lock:
+        cur = con.execute("INSERT INTO help_requests(requester_id,title,details,created,status) VALUES (?,?,?,?,?)",
+                          (h.requester_id, h.title.strip(), h.details.strip(),
+                           f"{db.TODAY.isoformat()} {datetime.now():%H:%M}", "open"))
+        con.commit()
+    return {"id": cur.lastrowid}
+
+
+class HelpTake(BaseModel):
+    helper_id: int
+
+
+@app.post("/api/help/{hid}/take")
+def help_take(hid: int, b: HelpTake):
+    _emp(b.helper_id)
+    with lock:
+        r = con.execute("SELECT * FROM help_requests WHERE id=?", (hid,)).fetchone()
+        if not r or r["status"] != "open":
+            raise HTTPException(400, "Bu sorğu artıq götürülüb")
+        if r["requester_id"] == b.helper_id:
+            raise HTTPException(400, "Öz sorğunu özün götürə bilməzsən")
+        con.execute("UPDATE help_requests SET helper_id=?, status='taken' WHERE id=?", (b.helper_id, hid))
+        con.commit()
+    return {"ok": True}
+
+
+class HelpConfirm(BaseModel):
+    rating: int = Field(ge=1, le=5)
+
+
+@app.post("/api/help/{hid}/confirm")
+def help_confirm(hid: int, b: HelpConfirm):
+    with lock:
+        r = con.execute("SELECT * FROM help_requests WHERE id=?", (hid,)).fetchone()
+    if not r or r["status"] != "taken":
+        raise HTTPException(400, "Təsdiq üçün kimsə əvvəlcə sorğunu götürməlidir")
+    size, reason, source = ai.classify_help(r["title"], r["details"] or "")
+    with lock:
+        con.execute("UPDATE help_requests SET status='done', rating=?, size=?, size_reason=?, size_source=?, done_day=? "
+                    "WHERE id=?", (b.rating, size, reason, source, db.TODAY.isoformat(), hid))
+        con.execute("DELETE FROM summaries WHERE emp_id=?", (r["helper_id"],))
+        con.commit()
+    return {"size": size, "size_label": SIZE_LABEL[size], "reason": reason, "source": source}
+
+
+# ---------------- Etirazlar ----------------
+class AppealNew(BaseModel):
+    emp_id: int
+    task_id: int
+    reason: str = Field(min_length=3, max_length=500)
+
+
+@app.post("/api/appeals")
+def appeal_new(a: AppealNew):
+    _emp(a.emp_id)
+    with lock:
+        t = con.execute("SELECT * FROM tasks WHERE id=? AND emp_id=?", (a.task_id, a.emp_id)).fetchone()
+        if not t:
+            raise HTTPException(404, "Tapşırıq tapılmadı")
+        if con.execute("SELECT 1 FROM appeals WHERE task_id=? AND status='open'", (a.task_id,)).fetchone():
+            raise HTTPException(400, "Bu tapşırıq üzrə açıq etiraz artıq var")
+        cur = con.execute("INSERT INTO appeals(emp_id,task_id,label,reason,status,created) VALUES (?,?,?,?,?,?)",
+                          (a.emp_id, a.task_id, t["title"], a.reason.strip(), "open",
+                           f"{db.TODAY.isoformat()} {datetime.now():%H:%M}"))
+        con.commit()
+    return {"id": cur.lastrowid}
+
+
+@app.get("/api/appeals")
+def appeals():
+    with lock:
+        rows = [dict(r) for r in con.execute(
+            "SELECT a.*, e.name, e.color, e.role FROM appeals a JOIN employees e ON e.id=a.emp_id ORDER BY a.id DESC")]
+    return {"appeals": rows}
+
+
+class AppealDecision(BaseModel):
+    accept: bool
+    note: str = Field(default="", max_length=300)
+
+
+@app.post("/api/appeals/{aid}")
+def appeal_decide(aid: int, d: AppealDecision):
+    with lock:
+        a = con.execute("SELECT * FROM appeals WHERE id=?", (aid,)).fetchone()
+        if not a or a["status"] != "open":
+            raise HTTPException(400, "Etiraz artıq həll olunub")
+        con.execute("UPDATE appeals SET status=?, note=? WHERE id=?",
+                    ("accepted" if d.accept else "rejected", d.note.strip(), aid))
+        if d.accept:
+            t = con.execute("SELECT * FROM tasks WHERE id=?", (a["task_id"],)).fetchone()
+            if "–" in t["title"]:  # parçalanmış qrup: bütün hissələr birlikdə bərpa olunur
+                base = t["title"].split("–")[0].strip()
+                con.execute("UPDATE tasks SET appeal_ok=1 WHERE emp_id=? AND completed=? AND title LIKE ?",
+                            (t["emp_id"], t["completed"], base + " –%"))
+            else:
+                con.execute("UPDATE tasks SET appeal_ok=1 WHERE id=?", (a["task_id"],))
+            con.execute("DELETE FROM summaries WHERE emp_id=?", (a["emp_id"],))
+        con.commit()
+    return {"ok": True}
+
+
+# ---------------- Bonus simulyatoru ----------------
+@app.get("/api/bonus")
+def bonus(fund: float = 5000, output: float = 35, ontime: float = 25, help: float = 25, growth: float = 15,
+          period: str | None = None, team: str | None = None):
+    p = _period(period)
+    if not 0 < fund <= 10_000_000:
+        raise HTTPException(400, "Fond məbləği düzgün deyil")
+    with lock:
+        stats = [s for s in all_stats(con, p) if not team or s["team"] == team]
+    w = {"output": output, "ontime": ontime, "help": help, "growth": growth}
+    return {"rows": bonus_split(stats, fund, w), "fund": fund, "weights": w}
+
+
+# ---------------- Fəaliyyət lenti (sağ panel) ----------------
+@app.get("/api/feed")
+def feed(period: str | None = None):
+    p = _period(period)
+    with lock:
+        stats = all_stats(con, p)
+        helps = [dict(r) for r in con.execute(HELP_Q + "WHERE status='done' ORDER BY done_day DESC, h.id DESC LIMIT 4")]
+        opens = [dict(r) for r in con.execute(HELP_Q + "WHERE status!='done' ORDER BY h.id DESC LIMIT 3")]
+        apps = [dict(r) for r in con.execute(
+            "SELECT a.*, e.name, e.color FROM appeals a JOIN employees e ON e.id=a.emp_id ORDER BY a.id DESC LIMIT 3")]
+    notes = [{"kind": f["type"], "title": f["title"], "who": s["name"], "color": s["color"], "id": s["id"]}
+             for s in stats for f in s["flags"]]
+    return {"notes": notes, "helps": helps, "opens": opens, "appeals": apps}
 
 
 @app.get("/api/emas.csv")

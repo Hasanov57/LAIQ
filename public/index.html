@@ -1,301 +1,684 @@
 <!DOCTYPE html>
-<html lang="az">
+<html lang="az" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LAIQ — demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAIQ — layiq olan irəliləsin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#F3F1EC;--card:#fff;--ink:#0E1110;--mut:#5F6661;--line:#E2DED4;--g:#0D3B2E;--g2:#145C46;--gl:#DCEBE3;--c:#FF5B2E;--cl:#FFE6DD;--warn:#B7791F;--warnl:#FFF4DC}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:'Inter Tight',Arial,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.15}
-button,select,input,textarea{font:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--c);outline-offset:2px}
-.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
-nav{background:var(--g);color:#CFE0D7;padding:22px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
-.logo{font:800 30px 'Inter Tight',Arial;color:#fff;letter-spacing:-.05em;padding:0 10px 22px}.logo span{color:var(--c)}
-nav button{background:none;border:0;color:inherit;text-align:left;padding:11px 12px;border-radius:10px;font-weight:500;min-height:44px}
-nav button:hover{background:rgba(255,255,255,.06)}nav button.on{background:rgba(255,255,255,.12);color:#fff;font-weight:600}
-nav .sp{flex:1}
-nav .note{font-size:12px;color:#8FB3A3;padding:10px 12px;line-height:1.45}
-main{padding:24px 32px 60px;max-width:1400px;width:100%}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:24px}
-.top h1{font-size:28px;margin-right:auto}
-.ctl{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 6px 4px 12px;font-size:13px;color:var(--mut)}
-.ctl select{border:0;background:none;padding:8px 4px;font-size:14px;color:var(--ink);font-weight:500;min-height:36px}
-.chip{font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--gl);color:var(--g2)}
-.chip.off{background:var(--warnl);color:var(--warn)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
-.grid{display:grid;gap:16px}
-.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
-.kpi b{display:block;font:700 30px 'Inter Tight',Arial;letter-spacing:-.03em}.kpi span{color:var(--mut);font-size:13px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.tab{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-weight:500;color:var(--mut);min-height:40px}
-.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.lb{position:relative}
-.row{position:absolute;left:0;right:0;height:64px;display:grid;grid-template-columns:36px 44px minmax(0,1fr) minmax(80px,220px) 48px;align-items:center;gap:14px;padding:0 14px;border-radius:14px;transition:transform .7s cubic-bezier(.16,1,.3,1),background .4s;cursor:pointer}
-.row:hover{background:#F7F6F2}
-.row.top1{background:var(--cl)}
-.pos{font:700 18px 'Inter Tight',Arial;color:var(--mut)}
-.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none}
-.nm b{display:block;font-weight:600}.nm span{font-size:12.5px;color:var(--mut)}
-.bar{height:10px;background:#EEECE6;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g2);border-radius:5px;transition:width .9s cubic-bezier(.16,1,.3,1)}
-.row.top1 .bar i{background:var(--c)}
-.sc{font:700 20px 'Inter Tight',Arial;text-align:right}
-.flag{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px;vertical-align:1px}
-.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
-.team{display:flex;flex-direction:column;gap:10px}
-.trow{display:grid;grid-template-columns:130px 1fr 40px;gap:10px;align-items:center;font-size:13px}
-.sec{font:600 13px Inter;color:var(--mut);margin:0 0 12px}
-.prof{display:flex;gap:16px;align-items:center}
-.prof .av{width:64px;height:64px;font-size:22px}
-.rings{grid-template-columns:repeat(4,minmax(0,1fr))}
-.ring{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px;color:var(--mut)}
-.ring svg{width:96px;height:96px}
-.ring circle.v{transition:stroke-dashoffset 1s cubic-bezier(.16,1,.3,1)}
-.ai{background:var(--g);color:#E7EFEA;border:0}
-.ai p{white-space:pre-wrap}
-.ai .h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:600;min-height:42px;background:var(--ink);color:#fff}
-.btn.c{background:var(--c)}.btn.l{background:var(--card);color:var(--ink);border:1px solid var(--line)}
-.btn:disabled{opacity:.6;cursor:wait}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600;font-size:12.5px}
-.ok{color:var(--g2);font-weight:600}.late{color:var(--c);font-weight:600}
-.fl{border-left:4px solid var(--warn);background:var(--warnl);padding:14px 16px;border-radius:12px}
-.fl.care{border-color:var(--c);background:var(--cl)}
-.fl b{display:block;margin-bottom:4px}
-.list{display:flex;flex-direction:column;gap:10px}
-.kd{display:flex;gap:10px;font-size:13.5px}.kd small{color:var(--mut)}
-textarea,input[type=text],select.f,input[type=number]{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:15px}
-label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut);font-weight:500}
-.form{display:grid;gap:12px}
-.chat{display:flex;flex-direction:column;gap:12px;min-height:300px}
-.msg{max-width:80%;padding:12px 16px;border-radius:16px;white-space:pre-wrap}
-.msg.u{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
-.msg.a{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
-.sugg{display:flex;flex-wrap:wrap;gap:8px}
-.chart{width:100%;height:220px}
-.toast{position:fixed;right:24px;bottom:24px;background:var(--ink);color:#fff;padding:14px 18px;border-radius:12px;opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none;z-index:9}
-.toast.on{opacity:1;transform:none}
-.muted{color:var(--mut);font-size:13px}
-.never{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.never li{margin:6px 0}
-.view{display:none}.view.on{display:block;animation:fi .35s ease}
-@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media(max-width:900px){.app{grid-template-columns:1fr}nav{position:static;height:auto;flex-direction:row;flex-wrap:wrap}nav .sp,nav .note{display:none}.kpis,.rings{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.never{grid-template-columns:1fr}main{padding:18px}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{
+  --bg:#fff;--panel:#F7F9FB;--ink:#1C1C1C;--ink2:rgba(28,28,28,.62);--mute:rgba(28,28,28,.4);--line:rgba(28,28,28,.1);
+  --hover:rgba(28,28,28,.05);--sel:rgba(28,28,28,.05);--blue:#E3F5FF;--lav:#E5ECF6;--card-ink:#1C1C1C;
+  --c1:#95A4FC;--c2:#BAEDBD;--c3:#B1E3FF;--c4:#A8C5DA;--c5:#A1E3CB;--warn:#FFC555;--warnbg:#FFF6E5;--bad:#FF4747;--badbg:#FFEDED;
+  --good:#4AA785;--goodbg:#E8F7F0;--r:16px;--r-s:8px;--side:212px;--feed:280px;
+  font-family:Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 1;
+}
+[data-theme=dark]{
+  --bg:#1C1C1C;--panel:rgba(255,255,255,.05);--ink:#fff;--ink2:rgba(255,255,255,.7);--mute:rgba(255,255,255,.4);
+  --line:rgba(255,255,255,.1);--hover:rgba(255,255,255,.06);--sel:rgba(255,255,255,.1);
+  --warnbg:rgba(255,197,85,.14);--badbg:rgba(255,71,71,.14);--goodbg:rgba(74,167,133,.16);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-size:14px;line-height:1.43;-webkit-font-smoothing:antialiased}
+body.themed,body.themed *{transition:background-color .35s ease,color .35s ease,border-color .35s ease,fill .35s ease,stroke .35s ease}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--c1);outline-offset:2px;border-radius:6px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:var(--side) 1fr var(--feed);min-height:100vh}
+.side{border-right:1px solid var(--line);padding:20px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 24px}
+.mark{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:600;font-size:13px}
+.brand b{font-weight:600;font-size:15px;letter-spacing:.02em}
+.brand small{display:block;color:var(--mute);font-size:11px;line-height:1.2}
+.grp{color:var(--mute);font-size:13px;padding:12px 12px 6px}
+.nav{display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;border-radius:12px;color:var(--ink);position:relative;text-align:left}
+.nav:hover{background:var(--hover)}
+.nav.on{background:var(--sel)}
+.nav.on::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:4px;background:var(--ink)}
+.nav .cnt{margin-left:auto;font-size:12px;color:var(--mute)}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:8px;padding:20px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.crumb{display:flex;gap:8px;color:var(--mute)}
+.crumb b{color:var(--ink);font-weight:400}
+.sp{flex:1}
+.sel{height:28px;border-radius:8px;border:0;background:var(--panel);padding:0 10px;font-size:13px}
+.sel option{background:var(--bg)}
+.ib{width:28px;height:28px;border-radius:8px;display:grid;place-items:center}
+.ib:hover{background:var(--hover)}
+.content{padding:28px;flex:1}
+.feed{border-left:1px solid var(--line);padding:20px;position:sticky;top:0;height:100vh;overflow:auto}
+.feed h3{font-size:14px;font-weight:600;margin:4px 4px 12px}
+.fi{display:flex;gap:8px;padding:8px 4px;border-radius:8px;width:100%;text-align:left}
+.fi:hover{background:var(--hover)}
+.fi .t{font-size:14px}
+.fi .s{font-size:12px;color:var(--mute)}
+.fic{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--lav);color:#1C1C1C}
+.fic svg{width:14px;height:14px}
+.fsec{margin-bottom:24px}
+body.nofeed .app{grid-template-columns:var(--side) 1fr 0}
+body.nofeed .feed{display:none}
+
+/* ---------- view transition ---------- */
+.view{animation:enter .42s cubic-bezier(.2,.7,.2,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- blocks ---------- */
+h1{font-size:14px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+h1 .note{font-weight:400;color:var(--mute);font-size:13px}
+h2{font-size:14px;font-weight:600}
+.lead{color:var(--ink2);max-width:72ch;margin:-6px 0 20px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-bottom:28px}
+.kpi{border-radius:var(--r);padding:24px;color:var(--card-ink)}
+.kpi:nth-child(odd){background:var(--blue)}.kpi:nth-child(even){background:var(--lav)}
+.kpi .l{font-size:14px;font-weight:600}
+.kpi .row{display:flex;align-items:baseline;justify-content:space-between;margin-top:8px;gap:8px}
+.kpi .v{font-size:24px;font-weight:600;letter-spacing:.01em}
+.kpi .d{font-size:12px;display:flex;align-items:center;gap:4px}
+.card{background:var(--panel);border-radius:var(--r);padding:24px;min-width:0}
+.card+.card{margin-top:0}
+.grid{display:grid;gap:28px;margin-bottom:28px}
+.g-2-1{grid-template-columns:2fr 1fr}.g-1-1{grid-template-columns:1fr 1fr}.g-1-2{grid-template-columns:1fr 2fr}
+.ch{display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.ch .sub{color:var(--mute);font-size:13px}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--ink2)}
+.legend i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.muted{color:var(--mute)}
+.small{font-size:12px}
+.seg{display:inline-flex;gap:4px;background:var(--bg);padding:4px;border-radius:12px}
+.seg button{padding:4px 12px;border-radius:8px;color:var(--mute)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:500;font-size:13px}
+.btn:hover{opacity:.88}
+.btn.ghost{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.sm{height:26px;padding:0 10px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.4;cursor:default}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:12px;white-space:nowrap}
+.chip.warn{background:var(--warnbg);color:#A06A00}[data-theme=dark] .chip.warn{color:var(--warn)}
+.chip.bad{background:var(--badbg);color:#C02626}[data-theme=dark] .chip.bad{color:#FF8A8A}
+.chip.good{background:var(--goodbg);color:#2F7A5F}[data-theme=dark] .chip.good{color:#7FD1B0}
+.chip.n{background:var(--sel);color:var(--ink2)}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600;flex:none}
+.av.s{width:24px;height:24px;font-size:10px}
+.av.l{width:56px;height:56px;font-size:18px}
+input.f,select.f,textarea.f{width:100%;border:0;background:var(--bg);border-radius:10px;padding:9px 12px;box-shadow:inset 0 0 0 1px var(--line)}
+textarea.f{resize:vertical;min-height:72px}
+label.fl{display:block;font-size:12px;color:var(--ink2);margin:12px 0 6px}
+.empty{color:var(--mute);padding:24px 0;text-align:center}
+
+/* ---------- ranking ---------- */
+.rank{position:relative}
+.rr{display:grid;grid-template-columns:28px 32px 1fr auto 120px 36px;align-items:center;gap:12px;padding:10px 8px;border-radius:12px;width:100%;text-align:left}
+.rr:hover{background:var(--hover)}
+.rr .n{color:var(--mute);font-size:13px;text-align:center}
+.rr .nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr .rl{font-size:12px;color:var(--mute)}
+.bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:4px;background:var(--ink);transform-origin:left;animation:grow .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.rr .sc{font-weight:600;text-align:right}
+.mini{display:grid;grid-template-columns:1fr 80px 28px;gap:12px;align-items:center;padding:8px 0}
+.mini>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .lb{display:block;font-size:12px;color:var(--mute);white-space:nowrap}
+.mini .bar{height:4px}
+
+/* signature: raw vs fair */
+.swap{display:grid;grid-template-columns:1fr;gap:0;position:relative}
+.sw{display:grid;grid-template-columns:28px 24px 1fr auto;gap:10px;align-items:center;padding:7px 8px;border-radius:10px;will-change:transform}
+.sw .mv{font-size:12px;min-width:44px;text-align:right}
+.up{color:var(--good)}.down{color:var(--bad)}
+
+/* ---------- profile ---------- */
+.ph{display:flex;align-items:center;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.ph .nm{font-size:20px;font-weight:600}
+.rings{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-bottom:28px}
+.ring{background:var(--panel);border-radius:var(--r);padding:20px;display:flex;align-items:center;gap:16px;text-align:left;width:100%}
+.ring:hover{background:var(--hover)}
+.ring.on{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.ring svg{width:64px;height:64px;transform:rotate(-90deg);flex:none}
+.ring .arc{transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
+.ring .v{font-size:22px;font-weight:600}
+.ring .l{font-size:13px;color:var(--ink2)}
+.ev{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.ev:first-of-type{border-top:0}
+.ev .why{font-size:12px;color:var(--mute)}
+.ev .dl{font-weight:600;min-width:56px;text-align:right}
+.formula{font-size:13px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.apf{grid-column:1/-1;display:flex;gap:8px;animation:enter .3s both}
+.ai-box{white-space:pre-wrap;color:var(--ink2);line-height:1.6}
+
+/* ---------- fairness ---------- */
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:28px}
+.rule .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;margin-bottom:12px;color:#1C1C1C}
+.rule p{color:var(--ink2);margin:6px 0 12px}
+.case{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);text-align:left;width:100%}
+.case .t{font-size:13px;color:var(--ink2)}
+
+/* ---------- help board ---------- */
+.hq{background:var(--bg);border-radius:12px;padding:16px;margin-top:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.hq .hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.hq .dt{color:var(--ink2);font-size:13px;margin-bottom:12px}
+.hq.done{animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{0%{transform:scale(.97)}60%{transform:scale(1.01)}100%{transform:none}}
+.stars{display:inline-flex;gap:2px}
+.stars button{width:26px;height:26px;border-radius:6px;color:var(--mute)}
+.stars button.on{color:#E8A300}
+.stars svg{width:18px;height:18px}
+.size{animation:pop .5s .1s both}
+
+/* ---------- bonus ---------- */
+.sl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;margin:14px 0}
+.sl input{grid-column:1/-1}
+input[type=range]{accent-color:var(--ink);width:100%}
+.bt{width:100%;border-collapse:collapse}
+.bt td,.bt th{padding:10px 8px;text-align:left;border-top:1px solid var(--line);font-weight:400}
+.bt th{color:var(--mute);font-size:12px;border-top:0}
+.bt .amt{font-weight:600;text-align:right;white-space:nowrap}
+.bt .bar{width:120px;display:block}
+
+/* ---------- chat ---------- */
+.msgs{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.msg{max-width:78%;padding:12px 16px;border-radius:16px;white-space:pre-wrap;line-height:1.55;animation:enter .3s both}
+.msg.me{align-self:flex-end;background:var(--ink);color:var(--bg)}
+.msg.bot{align-self:flex-start;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.sugg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.typing span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mute);margin-right:4px;animation:blink 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.25}}
+
+/* ---------- table ---------- */
+.tb{width:100%;border-collapse:collapse}
+.tb th,.tb td{padding:10px 8px;border-top:1px solid var(--line);text-align:left;font-weight:400}
+.tb th{color:var(--mute);font-size:12px;border-top:0}
+
+/* ---------- charts ---------- */
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{fill:var(--mute);font-size:11px}
+.chart .grid{stroke:var(--line)}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.2s .1s cubic-bezier(.4,.1,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.area{opacity:0;animation:fade .8s .6s forwards}
+@keyframes fade{to{opacity:1}}
+.vbar{transform-origin:bottom;transform-box:fill-box;animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{transform:scaleY(0)}}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:50;animation:tin .35s cubic-bezier(.2,.8,.2,1.2) both}
+@keyframes tin{from{opacity:0;transform:translate(-50%,12px)}}
+.skel{height:14px;border-radius:6px;background:linear-gradient(90deg,var(--line),var(--hover),var(--line));background-size:200% 100%;animation:sh 1.2s infinite;margin:10px 0}
+@keyframes sh{to{background-position:-200% 0}}
+
+@media (max-width:1280px){.app{grid-template-columns:var(--side) 1fr 0}.feed{display:none}}
+@media (max-width:1000px){.kpis,.rings{grid-template-columns:repeat(2,1fr)}.g-2-1,.g-1-1,.g-1-2{grid-template-columns:1fr}}
+@media (max-width:760px){.app{grid-template-columns:1fr}.side{position:static;height:auto;display:flex;overflow-x:auto;gap:4px;padding:12px}.side .grp,.brand small{display:none}#nav{display:flex;gap:4px}.brand{padding:4px 8px}.nav{white-space:nowrap;width:auto}.content{padding:16px}.top{padding:12px 16px;flex-wrap:wrap}.kpis{gap:12px}.rr{grid-template-columns:24px 32px 1fr 36px}.rr .bw,.rr .fl{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <div class="app">
-<nav aria-label="Bölmələr">
-<div class="logo">LAI<span>Q</span></div>
-<button data-v="board" class="on">Reytinq</button>
-<button data-v="person">İşçi profili</button>
-<button data-v="fair" data-mgr>Ədalət mərkəzi</button>
-<button data-v="assistant" data-mgr>AI köməkçi</button>
-<button data-v="add">Məlumat əlavə et</button>
-<button data-v="emas" data-mgr>ƏMAS tabeli</button>
-<div class="sp"></div>
-<p class="note">Demo: «Məhsul» və «Satış» komandalarında 12 nümunə işçi. LAIQ ekran, klaviatura və kameranı izləmir.</p>
-<button id="reset">Demonu sıfırla</button>
-</nav>
-<main>
-<div class="top">
-<h1 id="ttl">Reytinq</h1>
-<div class="ctl">Görünüş<select id="who" aria-label="Görünüş"><option value="mgr">Rəhbər</option></select></div>
-<div class="ctl">Dövr<select id="period" aria-label="Dövr"></select></div>
-<div class="ctl">Komanda<select id="team" aria-label="Komanda"><option value="">Hamısı</option></select></div>
-<span class="chip" id="aist">AI</span>
+  <aside class="side" aria-label="Menyu">
+    <div class="brand"><div class="mark">L</div><div><b>LAIQ</b><small>Alt+F4 komandası</small></div></div>
+    <div id="nav"></div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <button class="ib" id="tSide" aria-label="Sağ paneli aç və ya bağla"><svg class="i"><use href="#i-panel"/></svg></button>
+      <div class="crumb"><span>LAIQ</span><span>/</span><b id="crumb">Ümumi baxış</b></div>
+      <div class="sp"></div>
+      <select class="sel" id="who" aria-label="Görünüş"></select>
+      <select class="sel" id="period" aria-label="Dövr"></select>
+      <select class="sel" id="team" aria-label="Komanda"><option value="">Bütün komandalar</option></select>
+      <button class="ib" id="tTheme" aria-label="Gecə rejimi"><svg class="i"><use href="#i-moon"/></svg></button>
+    </header>
+    <div class="content" id="content"></div>
+  </main>
+  <aside class="feed" id="feed" aria-label="Bildirişlər və fəaliyyət"></aside>
 </div>
 
-<section class="view on" id="v-board">
-<div class="grid kpis" id="kpis"></div>
-<div class="grid two" style="margin-top:16px">
-<div class="card"><div class="tabs" id="tabs"></div><div class="lb" id="lb"></div><p class="muted" id="lbnote"></p></div>
-<div class="grid" style="align-content:start">
-<div class="card"><h3 style="font-size:18px;margin-bottom:14px">Komandalar</h3><div class="team" id="teams"></div></div>
-<div class="card"><h3 style="font-size:18px;margin-bottom:8px">Ədalət siqnalları</h3><div class="list" id="miniflags"></div></div>
-</div>
-</div>
-</section>
-
-<section class="view" id="v-person">
-<div class="card" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
-<div class="prof" id="phead"></div>
-<div class="ctl" id="pickwrap">İşçi<select id="pick" aria-label="İşçi seçin"></select></div>
-</div>
-<div class="grid rings" id="rings" style="margin-top:16px"></div>
-<div class="grid two" style="margin-top:16px">
-<div class="grid" style="align-content:start">
-<div class="card"><p class="sec">Həftəlik nəticə və iş saatı</p><svg class="chart" id="chart" role="img" aria-label="Həftəlik tapşırıq xalı və iş saatı"></svg><p class="muted">Sütun: tamamlanan tapşırıq xalı · xətt: iş saatı · qırıq xətt: normal həftə (40 saat)</p></div>
-<div class="card"><p class="sec">Son tapşırıqlar</p><div style="overflow-x:auto"><table id="tasks"></table></div></div>
-</div>
-<div class="grid" style="align-content:start">
-<div class="card ai"><div class="h"><h3 style="font-size:18px;color:#fff">AI xülasə</h3><button class="btn c" id="gen">Xülasə yarat</button></div><p id="sum" class="muted" style="color:#B9CFC5">Xülasə hələ yaradılmayıb.</p><p id="sumsrc" style="font-size:12px;color:#8FB3A3;margin-top:10px"></p></div>
-<div class="list" id="pflags"></div>
-<div class="card"><p class="sec">Həmkarların təşəkkürü</p><div class="list" id="kudos"></div></div>
-<div class="card"><p class="sec">İşçinin şərhi</p><div class="form"><textarea id="ctext" rows="3" placeholder="Nəticələrinizlə bağlı qeydiniz, məsələn: bu həftə yeni işçiyə təlim keçdim"></textarea><button class="btn l" id="csend">Şərhi əlavə et</button></div><div class="list" id="comments" style="margin-top:12px"></div></div>
-</div>
-</div>
-</section>
-
-<section class="view" id="v-fair">
-<div class="grid two">
-<div class="card"><h3 style="font-size:18px;margin-bottom:12px">Bu dövrün siqnalları</h3><div class="list" id="flags"></div></div>
-<div class="card"><h3 style="font-size:18px;margin-bottom:12px">Ədalət prinsipləri</h3>
-<div class="never"><div><p class="sec">İzləmirik</p><ul><li>Ekran şəkilləri</li><li>Klaviatura və siçan</li><li>Kamera, mikrofon</li><li>Şəxsi mesajlar</li></ul></div>
-<div><p class="sec">Ölçürük</p><ul><li>Tamamlanan tapşırıqlar</li><li>Vaxtında bitirmə</li><li>Həmkar təşəkkürü</li><li>İş vaxtı (qanun tələbi)</li></ul></div></div>
-<p class="muted" style="margin-top:12px">Rol normallaşdırması: hər rolun aylıq gözlənilən xalı fərqlidir, ona görə dizayner proqramçı ilə eyni meyarla ölçülmür. Parçalanmış tapşırıqlar bir tapşırıq kimi sayılır. Yorğunluq siqnalı reytinqə müsbət təsir etmir.</p></div>
-</div>
-</section>
-
-<section class="view" id="v-assistant">
-<div class="card">
-<h3 style="font-size:18px;margin-bottom:4px">Rəhbər üçün AI köməkçi</h3>
-<p class="muted" style="margin-bottom:14px">Gemini komanda məlumatına əsasən cavab verir. Qərarı həmişə rəhbər verir.</p>
-<div class="sugg" id="sugg"></div>
-<div class="chat" id="chat" style="margin-top:16px"></div>
-<form class="form" id="askf" style="grid-template-columns:1fr auto;margin-top:16px"><input type="text" id="q" placeholder="Sualınızı yazın" aria-label="Sual"><button class="btn c" id="askb">Soruş</button></form>
-</div>
-</section>
-
-<section class="view" id="v-add">
-<div class="grid two">
-<div class="card"><h3 style="font-size:18px;margin-bottom:12px">Tamamlanmış tapşırıq</h3><p class="muted" style="margin-bottom:12px">Real sistemdə Jira, Trello və ya Bitrix24-dən avtomatik gəlir. Burada reytinqin necə dəyişdiyini görmək üçün əl ilə əlavə edin.</p>
-<form class="form" id="taskf">
-<label>İşçi<select class="f" id="t_emp"></select></label>
-<label>Tapşırıq<input type="text" id="t_title" value="Yeni ödəniş ekranı" required></label>
-<div class="grid" style="grid-template-columns:1fr 1fr 1fr">
-<label>Xal<select class="f" id="t_pts"><option>1</option><option>2</option><option selected>3</option><option>5</option><option>8</option></select></label>
-<label>Keyfiyyət<select class="f" id="t_q"><option>3</option><option selected>4</option><option>5</option></select></label>
-<label>Vaxtında?<select class="f" id="t_on"><option value="1">Bəli</option><option value="0">Xeyr</option></select></label>
-</div>
-<button class="btn c">Əlavə et</button></form></div>
-<div class="card"><h3 style="font-size:18px;margin-bottom:12px">Təşəkkür göndər</h3><p class="muted" style="margin-bottom:12px">Həmkarın köməyi «Ən çox kömək edən» kateqoriyasına düşür.</p>
-<form class="form" id="kudf">
-<label>Kimdən<select class="f" id="k_from"></select></label>
-<label>Kimə<select class="f" id="k_to"></select></label>
-<label>Mesaj<textarea id="k_msg" rows="3" required>Bugünkü çətin tapşırıqda köməyin üçün təşəkkür!</textarea></label>
-<button class="btn c">Göndər</button></form></div>
-</div>
-</section>
-
-<section class="view" id="v-emas">
-<div class="card"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:12px"><div><h3 style="font-size:18px">İş vaxtının uçot tabeli</h3><p class="muted">ƏMAS-a yükləmək üçün hazırlanır. Format nümunədir, real inteqrasiyada ƏMAS tələbinə uyğunlaşdırılacaq.</p></div><a class="btn c" id="dl" href="#" style="text-decoration:none;display:inline-flex;align-items:center">CSV yüklə</a></div>
-<div style="overflow-x:auto"><table id="tabel"></table></div></div>
-</section>
-</main>
-</div>
-<div class="toast" id="toast" role="status"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-rank" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 11V6a2 2 0 0 1 4 0v4M11 9V4a2 2 0 0 1 4 0v6M15 8a2 2 0 0 1 4 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4a1.8 1.8 0 0 1 3-2L8 14"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M4 16l6-6 4 4 6-6M15 8h5v5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M4 8l6 6 4-4 6 6M15 16h5v-5"/></symbol>
+  <symbol id="i-split" viewBox="0 0 24 24"><path d="M4 6h6M4 12h6M4 18h6M14 6h6M14 12h6M14 18h6"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+</svg>
 
 <script>
-{
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* ================= state ================= */
+const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const api=async(u,o)=>{const r=await fetch(u,o);if(!r.ok){let m=r.statusText;try{m=(await r.json()).detail||m}catch(e){}throw new Error(m)}return r};
-const J=async(u,o)=>(await api(u,o)).json();
-const post=(u,b)=>J(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
-const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
-const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2);
-const TITLES={board:'Reytinq',person:'İşçi profili',fair:'Ədalət mərkəzi',assistant:'AI köməkçi',add:'Məlumat əlavə et',emas:'ƏMAS tabeli'};
-let META,OV,cat='output',view='board',personId=1,rowsEls={};
+const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2);
+const av=(e,c='')=>`<span class="av ${c}" style="background:${e.color}">${esc(ini(e.name))}</span>`;
+const S={meta:null,ov:null,view:'overview',emp:null,cat:'output',theme:localStorage.getItem('laiq-theme')||'light',me:0};
+const SHORT={output:'Tamamlanan iş',ontime:'Vaxtında',help:'Kömək',growth:'İnkişaf'};
+const CAT_COLOR={output:'var(--c1)',ontime:'var(--c3)',help:'var(--c2)',growth:'var(--c4)'};
+const FLAG={split:{t:'Hissələrə bölmə',ic:'i-split',c:'warn'},quick:{t:'Tez bağlama',ic:'i-bolt',c:'warn'},
+  reopen:{t:'Təkrar açılan iş',ic:'i-loop',c:'warn'},ring:{t:'Təşəkkür dövrəsi',ic:'i-heart',c:'warn'},burnout:{t:'Yorğunluq',ic:'i-clock',c:'bad'}};
+const P=()=>$('#period').value, T=()=>$('#team').value;
 
-async function init(){
- META=await J('/api/meta');
- $('#period').innerHTML=Object.entries(META.periods).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
- $('#team').innerHTML+=META.teams.map(t=>`<option>${esc(t)}</option>`).join('');
- const opts=META.employees.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('');
- $('#who').innerHTML+=META.employees.map(e=>`<option value="${e.id}">İşçi: ${esc(e.name)}</option>`).join('');
- ['#pick','#t_emp','#k_from','#k_to'].forEach(s=>$(s).innerHTML=opts);$('#k_to').value=1;$('#k_from').value=3;
- $('#tabs').innerHTML=Object.entries(META.categories).map(([k,v])=>`<button class="tab${k===cat?' on':''}" data-c="${k}">${esc(v)}</button>`).join('');
- const st=META.ai;$('#aist').textContent=st.enabled?`Gemini: ${st.model}`:'Gemini: açar yoxdur';$('#aist').classList.toggle('off',!st.enabled);
- $('#sugg').innerHTML=['Bu ay kim daha çox diqqətə layiqdir və niyə?','Hansı komandada yorğunluq riski var?','Tural-ın nəticələrində nə qeyri-adidir?','Bonus üçün ədalətli namizədləri kateqoriyalar üzrə sırala.'].map(q=>`<button class="tab" type="button">${esc(q)}</button>`).join('');
- await refresh();
+async function api(path,opt={}){
+  const r=await fetch(path,{headers:{'Content-Type':'application/json'},...opt,body:opt.body?JSON.stringify(opt.body):undefined});
+  const j=r.headers.get('content-type')?.includes('json')?await r.json():await r.text();
+  if(!r.ok)throw new Error(j.detail?.[0]?.msg||j.detail||'Sorğu alınmadı');
+  return j;
 }
-const P=()=>$('#period').value,T=()=>$('#team').value,MGR=()=>$('#who').value==='mgr';
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+function countUp(el,to,ms=900,suf=''){const t0=performance.now();const from=+(el.dataset.v||0);el.dataset.v=to;
+  const step=n=>{const k=Math.min(1,(n-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e).toLocaleString('az')+suf;if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step)}
+function animateNums(root=document){root.querySelectorAll('[data-count]').forEach(el=>countUp(el,+el.dataset.count,900,el.dataset.suf||''))}
 
-async function refresh(){OV=await J(`/api/overview?period=${P()}&team=${encodeURIComponent(T())}`);renderBoard();if(view==='person')loadPerson();if(view==='fair')renderFair();if(view==='emas')loadTabel()}
+/* ================= navigation ================= */
+const NAV=[
+  {g:'Panel'},
+  {v:'overview',t:'Ümumi baxış',i:'i-home'},
+  {v:'rank',t:'Reytinq',i:'i-rank'},
+  {v:'person',t:'İşçi profili',i:'i-user'},
+  {g:'Ədalət'},
+  {v:'fair',t:'Ədalət mərkəzi',i:'i-shield',mgr:1},
+  {v:'appeals',t:'Etirazlar',i:'i-flag',badge:'appeals'},
+  {g:'Əməkdaşlıq'},
+  {v:'help',t:'Kömək birjası',i:'i-hand',badge:'help'},
+  {g:'Qərarlar',mgr:1},
+  {v:'bonus',t:'Bonus simulyatoru',i:'i-coin',mgr:1},
+  {v:'ai',t:'AI köməkçi',i:'i-spark',mgr:1},
+  {v:'emas',t:'ƏMAS tabeli',i:'i-file',mgr:1},
+  {v:'add',t:'Məlumat əlavə et',i:'i-plus',mgr:1},
+];
+const BADGE={};
+function renderNav(){
+  const mgr=!S.me;
+  $('#nav').innerHTML=NAV.filter(n=>mgr||!n.mgr).map(n=>n.g?`<div class="grp">${n.g}</div>`:
+    `<button class="nav ${S.view===n.v?'on':''}" data-v="${n.v}"><svg class="i"><use href="#${n.i}"/></svg>${n.t}${n.badge&&BADGE[n.badge]?`<span class="cnt">${BADGE[n.badge]}</span>`:''}</button>`).join('');
+}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
+function go(v,emp){
+  if(emp)S.emp=emp;
+  if(v==='person'&&!S.emp)S.emp=S.me||S.ov?.boards.output[0].id;
+  S.view=v;location.hash=v+(v==='person'?'/'+S.emp:'');
+  renderNav();
+  $('#crumb').textContent=NAV.find(n=>n.v===v)?.t||'';
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+async function render(){
+  const c=$('#content');c.innerHTML='<div class="card"><div class="skel"></div><div class="skel" style="width:70%"></div><div class="skel" style="width:40%"></div></div>';
+  try{await VIEWS[S.view](c)}catch(err){c.innerHTML=`<div class="card"><h2>Səhifə açılmadı</h2><p class="muted">${esc(err.message)}. Səhifəni yeniləyin.</p></div>`}
+}
+function view(html){const c=$('#content');c.innerHTML=`<div class="view">${html}</div>`;animateNums(c);return c.firstElementChild}
 
-function renderBoard(){
- const t=OV.totals;
- $('#kpis').innerHTML=[[t.employees,'işçi'],[t.tasks,'tamamlanan tapşırıq'],[t.ontime+'%','orta vaxtında bitirmə'],[t.kudos,'həmkar təşəkkürü']].map(([v,l])=>`<div class="card kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
- const rows=OV.boards[cat],lb=$('#lb');lb.style.height=rows.length*70+'px';
- const keep=new Set(rows.map(r=>r.id));for(const id in rowsEls)if(!keep.has(+id)){rowsEls[id].remove();delete rowsEls[id]}
- rows.forEach((r,i)=>{let el=rowsEls[r.id];
-  if(!el){el=document.createElement('div');el.className='row';el.tabIndex=0;el.setAttribute('role','button');
-   el.innerHTML=`<span class="pos"></span><span class="av" style="background:${esc(r.color)}">${esc(ini(r.name))}</span><span class="nm"><b class="n"></b><span class="r"></span></span><span class="bar"><i style="width:0"></i></span><span class="sc"></span>`;
-   el.style.transform=`translateY(${i*70}px)`;el.onclick=()=>openPerson(r.id);el.onkeydown=e=>{if(e.key==='Enter')openPerson(r.id)};lb.appendChild(el);rowsEls[r.id]=el}
-  el.querySelector('.pos').textContent=r.rank;
-  el.querySelector('.nm .n').innerHTML=esc(r.name)+r.flags.map(f=>`<span class="flag" title="${f==='split'?'Parçalanma ehtimalı':'Yorğunluq siqnalı'}" style="background:${f==='split'?'var(--warn)':'var(--c)'}"></span>`).join('');
-  el.querySelector('.nm .r').textContent=`${r.role} · ${r.team}`;
-  el.querySelector('.sc').textContent=r.score;el.classList.toggle('top1',i===0);
-  requestAnimationFrame(()=>{el.style.transform=`translateY(${i*70}px)`;el.querySelector('.bar i').style.width=r.score+'%'})});
- $('#lbnote').textContent='Bal 0–100 arasıdır və rola görə normallaşdırılıb. Sətrə klikləyib işçinin profilinə keçin.';
- $('#teams').innerHTML=OV.teams.map(t=>`<div><div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>${esc(t.team)}</b><span class="muted">${t.members} işçi · orta ${t.total}</span></div>`+
-  Object.entries(META.categories).map(([k,v])=>`<div class="trow"><span class="muted">${esc(v)}</span><span class="bar"><i style="width:${t.scores[k]}%"></i></span><b style="text-align:right">${t.scores[k]}</b></div>`).join('')+'</div>').join('');
- $('#miniflags').innerHTML=OV.flags.length?OV.flags.map(f=>`<div class="kd"><span class="flag" style="background:${f.type==='split'?'var(--warn)':'var(--c)'};margin-top:7px"></span><div><b>${esc(f.name)}</b><br><small>${esc(f.title)}</small></div></div>`).join(''):'<p class="muted">Bu dövrdə siqnal yoxdur.</p>';
+/* ================= charts ================= */
+function lineChart(cur,prev,labels){
+  const W=640,H=220,pl=36,pb=26,pt=10,n=labels.length,max=Math.max(...cur,...prev)*1.1||1;
+  const x=i=>pl+i*(W-pl-10)/(n-1), y=v=>pt+(H-pt-pb)*(1-v/max);
+  const path=a=>a.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  const step=Math.ceil(max/4/50)*50,ticks=[0,1,2,3,4].map(k=>k*step).filter(t=>t<=max);
+  const last=cur.length-1,proj=Math.round(cur[last]/(last+1)*n);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ay ərzində yığılan xal">
+    ${ticks.map(t=>`<line class="grid" x1="${pl}" x2="${W}" y1="${y(t)}" y2="${y(t)}"/><text x="0" y="${y(t)+4}">${t}</text>`).join('')}
+    ${labels.map((l,i)=>(i%5===0||i===n-1)?`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${l}</text>`:'').join('')}
+    <path d="${path(prev)}" fill="none" stroke="var(--c4)" stroke-width="2" stroke-dasharray="4 4"/>
+    <path class="area" d="${path(cur)} L${x(last)},${H-pb} L${x(0)},${H-pb}Z" fill="var(--ink)" fill-opacity=".07"/>
+    <path class="draw" style="--len:1400" d="${path(cur)}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle class="area" cx="${x(last)}" cy="${y(cur[last])}" r="4.5" fill="var(--ink)"/>
+    <text class="area" x="${x(last)+10}" y="${y(cur[last])+4}" style="fill:var(--ink);font-size:12px">${cur[last]} xal</text>
+  </svg>`;
+}
+function groupBars(teams){
+  const cats=Object.keys(S.meta.categories),W=560,H=200,pb=26,pt=8,gw=(W-20)/cats.length,bw=22;
+  const y=v=>pt+(H-pt-pb)*(1-v/100);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Komandaların kateqoriya balları">
+    ${[0,50,100].map(t=>`<line class="grid" x1="20" x2="${W}" y1="${y(t)}" y2="${y(t)}"/><text x="0" y="${y(t)+4}">${t}</text>`).join('')}
+    ${cats.map((c,ci)=>teams.map((t,ti)=>{const bx=24+ci*gw+gw/2-teams.length*bw/2-4+ti*(bw+8);const v=t.scores[c];
+      return `<rect class="vbar" style="animation-delay:${(ci*2+ti)*60}ms" x="${bx}" y="${y(v)}" width="${bw}" height="${H-pb-y(v)}" rx="6" fill="${ti?'var(--c3)':'var(--c1)'}"><title>${t.team}: ${v}</title></rect>`}).join('')
+      +`<text x="${24+ci*gw+gw/2}" y="${H-6}" text-anchor="middle">${SHORT[c]}</text>`).join('')}
+  </svg>`;
+}
+function ringSvg(v,color){const r=26,L=2*Math.PI*r;
+  return `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/>
+  <circle class="arc" cx="32" cy="32" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-off="${L*(1-v/100)}"/></svg>`}
+function hoursChart(weeks){
+  const W=560,H=200,pb=26,pt=10,max=Math.max(56,...weeks.map(w=>w.hours))*1.1,bw=Math.min(48,(W-60)/weeks.length-24);
+  const y=v=>pt+(H-pt-pb)*(1-v/max);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Həftəlik iş saatı">
+    ${[0,20,40].map(t=>`<line class="grid" x1="30" x2="${W}" y1="${y(t)}" y2="${y(t)}"/><text x="0" y="${y(t)+4}">${t}</text>`).join('')}
+    <line x1="30" x2="${W}" y1="${y(40)}" y2="${y(40)}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".5"/>
+    <text x="${W}" y="${y(40)-6}" text-anchor="end">norma 40 saat</text>
+    ${weeks.map((w,i)=>{const x=50+i*(W-60)/weeks.length;const over=w.hours>48;
+      return `<rect class="vbar" style="animation-delay:${i*80}ms" x="${x}" y="${y(w.hours)}" width="${bw}" height="${H-pb-y(w.hours)}" rx="8" fill="${over?'var(--bad)':'var(--c3)'}"><title>${w.hours} saat, ${w.late} gec çıxış</title></rect>
+      <text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${w.week.slice(5)}</text>`}).join('')}
+  </svg>`;
 }
 
-function ring(v,label,color){const C=2*Math.PI*40,off=C*(1-v/100);return `<div class="card ring"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="none" stroke="#EEECE6" stroke-width="9"/><circle class="v" cx="48" cy="48" r="40" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${off}" transform="rotate(-90 48 48)"/><text x="48" y="55" text-anchor="middle" font-family="Inter Tight,Arial" font-weight="700" font-size="22" fill="#0E1110">${v}</text></svg>${esc(label)}</div>`}
+/* ================= views ================= */
+const VIEWS={};
 
-async function loadPerson(){
- const id=MGR()?personId:+$('#who').value;$('#pick').value=id;$('#pickwrap').style.display=MGR()?'':'none';
- const s=await J(`/api/employee/${id}?period=${P()}`);
- $('#phead').innerHTML=`<span class="av" style="background:${esc(s.color)}">${esc(ini(s.name))}</span><div><h2 style="font-size:24px">${esc(s.name)}</h2><span class="muted">${esc(s.role)} · ${esc(s.level)} · ${esc(s.team)} komandası</span></div>`;
- $('#rings').innerHTML=Object.entries(META.categories).map(([k,v],i)=>ring(s.scores[k],v,i===3?'#FF5B2E':'#145C46')).join('');
- requestAnimationFrame(()=>$$('#rings circle.v').forEach(c=>c.style.strokeDashoffset=c.dataset.off));
- window._weeks=s.weeks;drawChart(s.weeks);
- $('#tasks').innerHTML='<tr><th>Tapşırıq</th><th>Xal</th><th>Bitib</th><th>Vaxtında</th><th>Mənbə</th></tr>'+s.recent.map(t=>`<tr><td>${esc(t.title)}</td><td>${t.points}</td><td>${esc(t.completed)}</td><td class="${t.ontime?'ok':'late'}">${t.ontime?'Bəli':'Gecikib'}</td><td>${esc(t.source)}</td></tr>`).join('');
- $('#pflags').innerHTML=s.flags.map(f=>`<div class="fl ${f.type==='burnout'?'care':''}"><b>${esc(f.title)}</b>${esc(f.text)}</div>`).join('');
- $('#kudos').innerHTML=s.kudos.length?s.kudos.map(k=>`<div class="kd"><b style="flex:none">${esc(k.from.split(' ')[0])}:</b><span>${esc(k.message)} <small>${esc(k.day)}</small></span></div>`).join(''):'<p class="muted">Bu dövrdə təşəkkür yoxdur.</p>';
- $('#comments').innerHTML=s.comments.map(c=>`<div class="kd"><span>${esc(c.text)} <small>${esc(c.created.replace('T',' '))}</small></span></div>`).join('');
- $('#sum').textContent=s.summary?s.summary.text:'Xülasə hələ yaradılmayıb. «Xülasə yarat» düyməsini basın.';$('#sumsrc').textContent=s.summary?`Mənbə: ${s.summary.source}`:'';
- $('#gen').dataset.id=id;$('#csend').dataset.id=id;
+VIEWS.overview=async()=>{
+  const o=S.ov,t=o.totals,tr=o.trend;
+  const diff=(a,b)=>b?Math.round(100*(a-b)/b):0;
+  const curSum=tr.cur[tr.cur.length-1],prevSum=tr.prev[tr.cur.length-1];
+  const leaders=Object.entries(S.meta.categories).map(([c,l])=>({c,l,e:o.boards[c][0]}));
+  const flags=o.flags.length;
+  view(`
+  <h1>Ümumi baxış <span class="note">${S.meta.periods[P()]}, bu günə qədər</span></h1>
+  <div class="kpis">
+    <div class="kpi"><div class="l">İşçilər</div><div class="row"><span class="v" data-count="${t.employees}">0</span><span class="d">${S.meta.teams.length} komanda</span></div></div>
+    <div class="kpi"><div class="l">Tamamlanan tapşırıq</div><div class="row"><span class="v" data-count="${t.tasks}">0</span><span class="d">${diff(curSum,prevSum)>=0?'+':''}${diff(curSum,prevSum)}% <svg class="i" style="width:14px;height:14px"><use href="#${diff(curSum,prevSum)>=0?'i-up':'i-down'}"/></svg></span></div></div>
+    <div class="kpi"><div class="l">Vaxtında</div><div class="row"><span class="v" data-count="${t.ontime}" data-suf="%">0</span><span class="d">orta</span></div></div>
+    <div class="kpi"><div class="l">Təsdiqlənmiş kömək</div><div class="row"><span class="v" data-count="${t.helps}">0</span><span class="d">${t.kudos} təşəkkür</span></div></div>
+  </div>
+  <div class="grid g-2-1">
+    <div class="card"><div class="ch"><h2>Ay ərzində yığılan xal</h2><div class="legend"><span><i style="background:var(--ink)"></i>Bu ay</span><span><i style="background:var(--c4)"></i>Keçən ay</span></div></div>
+      ${lineChart(tr.cur,tr.prev,tr.labels)}
+      <p class="small muted" style="margin-top:8px">Ayın ${tr.cur.length}-i: komanda keçən ayın eyni günündəki ${tr.prev[tr.cur.length-1]} xala qarşı ${tr.cur[tr.cur.length-1]} xal yığıb.</p></div>
+    <div class="card"><h2 style="margin-bottom:12px">Kateqoriya liderləri</h2>
+      ${leaders.map(x=>`<button class="mini" style="width:100%;text-align:left" data-emp="${x.e.id}"><span style="min-width:0"><span class="lb">${x.l}</span><b style="font-weight:500">${esc(x.e.name)}</b></span><span class="bar"><i style="width:${x.e.score}%;background:${CAT_COLOR[x.c]}"></i></span><span class="sc small">${x.e.score}</span></button>`).join('')}
+    </div>
+  </div>
+  <div class="grid g-1-1">
+    <div class="card" id="sig"><div class="ch"><h2>Xam say yoxsa ədalətli bal?</h2><div class="seg" role="tablist"><button class="on" data-m="naive">Xam say</button><button data-m="laiq">LAIQ</button></div></div>
+      <p class="small muted" style="margin:-6px 0 12px" id="sigNote">Jira kimi alətlər bağlanan tapşırıqları sayır. Tural tapşırıqları hissələrə bölüb birinci olur.</p>
+      <div class="swap" id="swap"></div></div>
+    <div class="card"><div class="ch"><h2>Komandalar</h2><div class="legend">${o.teams.map((t,i)=>`<span><i style="background:${i?'var(--c3)':'var(--c1)'}"></i>${t.team}</span>`).join('')}</div></div>
+      ${groupBars(o.teams)}
+      <div style="margin-top:16px;display:flex;gap:8px;align-items:center"><span class="chip warn">${flags} ədalət siqnalı</span><button class="btn ghost sm" onclick="go('fair')">Ədalət mərkəzinə bax</button></div></div>
+  </div>`);
+  document.querySelectorAll('[data-emp]').forEach(b=>b.onclick=()=>go('person',+b.dataset.emp));
+  renderSwap('naive',false);
+  $('#sig .seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    document.querySelectorAll('#sig .seg button').forEach(x=>x.classList.toggle('on',x===b));renderSwap(b.dataset.m,true)};
+};
+function renderSwap(mode,animate){
+  const box=$('#swap');if(!box)return;
+  const o=S.ov,laiq=o.boards.output,naive=o.naive;
+  const order=mode==='naive'?naive.map(n=>n.id):laiq.map(n=>n.id);
+  const info=Object.fromEntries(naive.map(n=>[n.id,n]));
+  const lmap=Object.fromEntries(laiq.map(n=>[n.id,n]));
+  const first={};box.querySelectorAll('.sw').forEach(el=>first[el.dataset.id]=el.getBoundingClientRect().top);
+  box.innerHTML=order.slice(0,8).map((id,i)=>{const n=info[id],l=lmap[id];
+    const mv=mode==='laiq'?n.rank-l.rank:0;
+    const val=mode==='naive'?`${n.tasks} tapşırıq`:`${l.score} bal`;
+    return `<div class="sw" data-id="${id}"><span class="muted small" style="text-align:center">${i+1}</span>${av(n,'s')}<span><b style="font-weight:500">${esc(n.name)}</b> ${l.flags.length&&mode==='laiq'&&!S.me?l.flags.filter(f=>f!=='burnout').map(f=>`<span class="chip warn">${FLAG[f].t}</span>`).join(' '):''}</span>
+      <span class="small">${val} ${mode==='laiq'&&mv?`<span class="mv ${mv>0?'up':'down'}">${mv>0?'▲':'▼'} ${Math.abs(mv)}</span>`:'<span class="mv"></span>'}</span></div>`}).join('');
+  $('#sigNote').textContent=mode==='naive'?'Jira kimi alətlər bağlanan tapşırıqları sayır. Tural tapşırıqları hissələrə bölüb birinci olur.'
+    :'LAIQ hissələrə bölünmüş və dərhal bağlanmış işləri tutur, rol normasını nəzərə alır. Tural 10-cu yerə düşür.';
+  if(!animate)return;
+  box.querySelectorAll('.sw').forEach((el,i)=>{const f=first[el.dataset.id];const last=el.getBoundingClientRect().top;
+    const dy=f!==undefined?f-last:24;el.animate([{transform:`translateY(${dy}px)`,opacity:f!==undefined?1:0},{transform:'none',opacity:1}],
+      {duration:700,delay:i*25,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'})});
 }
 
-function drawChart(weeks){
- const svg=$('#chart'),W=svg.clientWidth||600,H=220,pad=34,n=weeks.length||1,bw=Math.min(60,(W-pad*2)/n*0.5);
- const maxP=Math.max(10,...weeks.map(w=>w.points)),maxH=Math.max(50,...weeks.map(w=>w.hours));
- const x=i=>pad+(i+.5)*(W-pad*2)/n,yP=v=>H-pad-(v/maxP)*(H-pad*2),yH=v=>H-pad-(v/maxH)*(H-pad*2);
- let s=`<line x1="${pad}" x2="${W-pad}" y1="${H-pad}" y2="${H-pad}" stroke="#E2DED4"/>`;
- s+=`<line x1="${pad}" x2="${W-pad}" y1="${yH(40)}" y2="${yH(40)}" stroke="#B7791F" stroke-dasharray="5 5"/><text x="${W-pad}" y="${yH(40)-6}" text-anchor="end" font-size="11" fill="#B7791F">40 saat</text>`;
- weeks.forEach((w,i)=>{s+=`<rect x="${x(i)-bw/2}" y="${yP(w.points)}" width="${bw}" height="${H-pad-yP(w.points)}" rx="6" fill="#DCEBE3"/><text x="${x(i)}" y="${yP(w.points)-6}" text-anchor="middle" font-size="12" font-weight="600" fill="#145C46">${w.points}</text><text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="11" fill="#5F6661">${w.week.slice(5)}</text>`});
- s+=`<polyline fill="none" stroke="#FF5B2E" stroke-width="2.5" points="${weeks.map((w,i)=>`${x(i)},${yH(w.hours)}`).join(' ')}"/>`+weeks.map((w,i)=>`<circle cx="${x(i)}" cy="${yH(w.hours)}" r="4" fill="#FF5B2E"><title>${w.hours} saat</title></circle>`).join('');
- svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+VIEWS.rank=async()=>{
+  const cats=S.meta.categories;
+  const draw=()=>{const rows=S.ov.boards[S.cat];
+    $('#rl').innerHTML=rows.map((r,i)=>`<button class="rr" data-emp="${r.id}" style="animation:enter .4s ${i*35}ms both"><span class="n">${r.rank}</span>${av(r)}
+      <span style="min-width:0"><div class="nm">${esc(r.name)}</div><div class="rl">${esc(r.role)}, ${esc(r.team)}</div></span>
+      <span class="fl">${(S.me&&r.id!==S.me?[]:r.flags).map(f=>`<span class="chip ${FLAG[f].c}">${FLAG[f].t}</span>`).join(' ')}</span>
+      <span class="bar bw"><i style="width:${r.score}%;background:${CAT_COLOR[S.cat]}"></i></span><span class="sc">${r.score}</span></button>`).join('');
+    document.querySelectorAll('#rl [data-emp]').forEach(b=>b.onclick=()=>go('person',+b.dataset.emp))};
+  view(`<h1>Reytinq <span class="note">hər kateqoriyanın öz qalibi var</span></h1>
+    <div class="card"><div class="ch"><div class="seg" id="cats">${Object.entries(cats).map(([k,l])=>`<button data-c="${k}" class="${k===S.cat?'on':''}">${l}</button>`).join('')}</div>
+    <span class="sub">Ballar rol normasına görə hesablanır: junior ilə senior ədalətli müqayisə olunur.</span></div><div id="rl" class="rank"></div></div>`);
+  draw();
+  $('#cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.cat=b.dataset.c;document.querySelectorAll('#cats button').forEach(x=>x.classList.toggle('on',x===b));draw()};
+};
+
+VIEWS.person=async()=>{
+  const id=S.emp||S.me||S.ov.boards.output[0].id;S.emp=id;
+  const e=await api(`/api/employee/${id}?period=${P()}`);
+  const cats=S.meta.categories;let open=S.cat;
+  const opts=S.meta.employees.map(x=>`<option value="${x.id}" ${x.id===id?'selected':''}>${esc(x.name)}</option>`).join('');
+  const el=view(`
+    <div class="ph">${av(e,'l')}<div><div class="nm">${esc(e.name)}</div><div class="muted">${esc(e.role)}, ${esc(e.team)}, ${esc(e.level)}</div></div>
+      <div>${e.flags.map(f=>`<span class="chip ${FLAG[f.type].c}" title="${esc(f.text)}">${FLAG[f.type].t}</span>`).join(' ')}</div>
+      <div class="sp"></div>${S.me?'':`<select class="sel" id="pick" aria-label="İşçi seç">${opts}</select>`}</div>
+    <div class="rings">${Object.entries(cats).map(([k,l])=>`<button class="ring ${k===open?'on':''}" data-c="${k}">${ringSvg(e.scores[k],CAT_COLOR[k])}<div><div class="v" data-count="${e.scores[k]}">0</div><div class="l">${l}</div></div></button>`).join('')}</div>
+    <div class="grid g-2-1">
+      <div class="card"><div class="ch"><h2>Balım necə hesablandı?</h2><span class="sub" id="evcat"></span></div><div id="ex"></div></div>
+      <div class="card"><div class="ch"><h2>AI xülasə</h2><span class="sub">${S.meta.ai.enabled?'Gemini':'Şablon rejimi'}</span></div>
+        <div class="ai-box" id="sum">${e.summary?esc(e.summary.text):'<span class="muted">Xülasə hələ yaradılmayıb.</span>'}</div>
+        <button class="btn" style="margin-top:16px" id="gen"><svg class="i" style="width:16px;height:16px"><use href="#i-spark"/></svg>${e.summary?'Yenidən yarat':'Xülasə yarat'}</button>
+        ${e.summary?`<p class="small muted" style="margin-top:8px">Mənbə: ${esc(e.summary.source)}</p>`:''}</div>
+    </div>
+    <div class="grid g-1-1">
+      <div class="card"><div class="ch"><h2>Həftəlik iş saatı</h2><span class="sub">artıq saat bal vermir</span></div>${hoursChart(e.weeks)}</div>
+      <div class="card"><h2 style="margin-bottom:8px">Kömək etdiyi və aldığı təşəkkürlər</h2>
+        ${e.helps.map(h=>`<div class="ev"><div><div>${esc(h.title)}</div><div class="why">${esc(h.to)}, ${h.day}</div></div><span class="chip n">${({small:'kiçik',medium:'orta',large:'böyük'})[h.size]||''}</span><span class="small muted">${'★'.repeat(h.rating||0)}</span></div>`).join('')}
+        ${e.kudos.slice(0,4).map(k=>`<div class="ev"><div><div>${esc(k.message)}</div><div class="why">${esc(k.from)}, ${k.day}</div></div><span></span><span class="chip good">təşəkkür</span></div>`).join('')||'<p class="empty">Hələ yoxdur</p>'}</div>
+    </div>`);
+  requestAnimationFrame(()=>el.querySelectorAll('.arc').forEach(a=>a.style.strokeDashoffset=a.dataset.off));
+  const appealed=new Set(e.appeals.map(a=>a.task_id));
+  const drawEx=()=>{
+    $('#evcat').textContent=cats[open];
+    const list=e.explain[open];
+    const show=[...list.filter(x=>x.kind!=='plus'),...list.filter(x=>x.kind==='plus')].slice(0,12);
+    const canAppeal=x=>x.task_id&&(x.kind==='minus')&&!x.appealed;
+    $('#ex').innerHTML=`<div class="formula">${esc(e.formula[open])}</div>`+show.map((x,i)=>`
+      <div class="ev" style="animation:enter .35s ${i*30}ms both"><div><div>${esc(x.label)}</div><div class="why">${x.day?x.day+(x.why?', ':''):''}${esc(x.why||'')}</div></div>
+      <span>${x.appealed?'<span class="chip good">etiraz qəbul edilib</span>':canAppeal(x)?(appealed.has(x.task_id)?'<span class="chip n">etiraz gözləyir</span>':`<button class="btn ghost sm" data-ap="${x.task_id}" data-lbl="${esc(x.label)}">Etiraz et</button>`):''}</span>
+      <span class="dl ${x.kind==='minus'?'down':''}">${open==='growth'?(x.label==='Dəyişmə'?(x.delta>0?'+':'')+x.delta+'%':x.delta):x.kind==='minus'?(x.delta?'+'+x.delta+' / ':'')+'−'+x.lost:'+'+x.delta}</span></div>`).join('')
+      +(list.length>12?`<p class="small muted" style="padding-top:10px">Daha ${list.length-12} hadisə göstərilmir.</p>`:'');
+    $('#ex').querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{
+      const row=b.closest('.ev');if(row.nextElementSibling?.classList.contains('apf'))return;
+      row.insertAdjacentHTML('afterend',`<div class="apf"><input class="f" placeholder="Niyə səhv sayıldığını yazın, məsələn: bu, real iş bölgüsü idi" aria-label="Etirazın səbəbi"><button class="btn sm">Göndər</button></div>`);
+      const f=row.nextElementSibling;f.querySelector('input').focus();
+      f.querySelector('button').onclick=async()=>{const reason=f.querySelector('input').value.trim();
+        if(reason.length<3){toast('Etirazın səbəbini yazın');return}
+        try{await api('/api/appeals',{method:'POST',body:{emp_id:e.id,task_id:+b.dataset.ap,reason}});toast('Etiraz rəhbərə göndərildi');appealed.add(+b.dataset.ap);f.remove();drawEx();loadSide()}catch(err){toast(err.message)}}});
+  };
+  drawEx();
+  el.querySelectorAll('.ring').forEach(r=>r.onclick=()=>{open=r.dataset.c;el.querySelectorAll('.ring').forEach(x=>x.classList.toggle('on',x===r));drawEx()});
+  $('#pick')&&($('#pick').onchange=ev=>go('person',+ev.target.value));
+  $('#gen').onclick=async()=>{const b=$('#gen');b.disabled=true;$('#sum').innerHTML='<span class="typing"><span></span><span></span><span></span></span>';
+    try{const r=await api(`/api/employee/${id}/summary?period=${P()}`,{method:'POST'});$('#sum').textContent=r.text;toast('Xülasə hazırdır')}catch(err){$('#sum').textContent=err.message}b.disabled=false};
+};
+
+VIEWS.fair=async()=>{
+  const fl=S.ov.flags;
+  const RULES=[
+    ['split','Tapşırığı hissələrə bölmə','Eyni gün eyni adla bağlanan 4+ kiçik hissə bir orta tapşırıq kimi sayılır.','var(--c1)'],
+    ['quick','Özünə təyin edib tez bağlama','Özünə götürülüb 15 dəqiqədən tez bağlanan işlər reytinqdə sayılmır.','var(--c3)'],
+    ['reopen','Tez-tez yenidən açılan iş','2+ dəfə geri qaytarılan iş yarı xalla sayılır: keyfiyyət də nəticənin hissəsidir.','var(--c4)'],
+    ['ring','Qarşılıqlı təşəkkür dövrəsi','İki nəfər bir-birinə daim təşəkkür yazırsa, bu təşəkkürlər 30% çəki ilə sayılır.','var(--c2)'],
+    ['burnout','Yorğunluq siqnalı','Həftədə 48 saatdan çox iş və ya 3+ gec çıxış. Artıq saat bal vermir, rəhbərə xəbərdarlıq gedir.','var(--c5)']];
+  view(`<h1>Ədalət mərkəzi <span class="note">${fl.length} siqnal</span></h1>
+    <p class="lead">Reytinq olan yerdə onu aldatmağa çalışan da olur. Aşağıdakı qaydalar balın süni artırılmasının qarşısını alır. Hər qərarı rəhbər yoxlayır, işçi də etiraz edə bilir.</p>
+    <div class="rules">${RULES.map(([k,t,d,c],i)=>{const cs=fl.filter(f=>f.type===k);return `<div class="card rule" style="animation:enter .45s ${i*60}ms both">
+      <div class="ic" style="background:${c}"><svg class="i"><use href="#${FLAG[k].ic}"/></svg></div><h2>${t}</h2><p>${d}</p>
+      ${cs.map(f=>`<button class="case" data-emp="${f.id}">${av(f,'s')}<div><b style="font-weight:500">${esc(f.name)}</b><div class="t">${esc(f.text)}</div></div></button>`).join('')||'<p class="small muted">Bu dövrdə hal yoxdur.</p>'}</div>`}).join('')}</div>`);
+  document.querySelectorAll('[data-emp]').forEach(b=>b.onclick=()=>go('person',+b.dataset.emp));
+};
+
+VIEWS.appeals=async()=>{
+  const {appeals}=await api('/api/appeals');
+  const mine=S.me?appeals.filter(a=>a.emp_id===S.me):appeals;
+  const st={open:['chip warn','gözləyir'],accepted:['chip good','qəbul edildi'],rejected:['chip bad','rədd edildi']};
+  view(`<h1>Etirazlar <span class="note">${mine.filter(a=>a.status==='open').length} açıq</span></h1>
+    <p class="lead">${S.me?'Balında səhv gördüyün hadisəyə profilində "Etiraz et" düyməsi ilə etiraz edə bilərsən.':'Etiraz qəbul edilərsə, tapşırıq düzgün sayılır və bal dərhal yenidən hesablanır.'}</p>
+    <div class="card">${mine.map((a,i)=>`<div class="ev" style="animation:enter .35s ${i*40}ms both">
+      <div style="display:flex;gap:12px;align-items:flex-start">${av(a,'s')}<div><div><b style="font-weight:500">${esc(a.name)}</b>: ${esc(a.label)}</div><div class="why">“${esc(a.reason)}”, ${a.created}${a.note?`. Rəhbər: ${esc(a.note)}`:''}</div></div></div>
+      <span class="${st[a.status][0]}">${st[a.status][1]}</span>
+      <span>${a.status==='open'&&!S.me?`<button class="btn sm" data-ok="${a.id}">Qəbul et</button> <button class="btn ghost sm" data-no="${a.id}">Rədd et</button>`:''}</span></div>`).join('')
+      ||`<p class="empty">Hələ etiraz yoxdur. ${S.me?'':'Tural kimi bir işçinin profilində işarələnmiş tapşırığa etiraz edib bu axını yoxlayın.'}</p>`}</div>`);
+  const decide=async(id,accept)=>{try{await api(`/api/appeals/${id}`,{method:'POST',body:{accept,note:accept?'Yoxlanıldı, düzgündür':'Qayda tətbiq olunur'}});
+    toast(accept?'Etiraz qəbul edildi, bal yeniləndi':'Etiraz rədd edildi');await refresh();render()}catch(e){toast(e.message)}};
+  document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>decide(+b.dataset.ok,true));
+  document.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>decide(+b.dataset.no,false));
+};
+
+VIEWS.help=async()=>{
+  const h=await api('/api/help');
+  const emps=S.meta.employees;const sel=(id,name)=>`<select class="f" id="${id}" aria-label="${name}">${emps.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select>`;
+  const card=(r,i)=>`<div class="hq" id="hq${r.id}" style="animation:enter .4s ${i*50}ms both"><div class="hd">${av({name:r.req_name,color:r.req_color},'s')}<b style="font-weight:500">${esc(r.title)}</b><span class="sp"></span>
+      ${r.status==='open'?'<span class="chip warn">kömək lazımdır</span>':'<span class="chip n">icradadır</span>'}</div>
+    <div class="dt">${esc(r.details||'')} <span class="muted">${esc(r.req_name)}, ${r.created}</span></div>
+    ${r.status==='open'?`<button class="btn sm" data-take="${r.id}">Mən baxım</button>`:
+     `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="small">${av({name:r.helper_name,color:r.helper_color},'s')}</span><span class="small">${esc(r.helper_name)} kömək edir.</span><span class="sp"></span>
+      <span class="small muted">${esc(r.req_name.split(' ')[0])} təsdiqləyir:</span><span class="stars" data-hid="${r.id}">${[1,2,3,4,5].map(n=>`<button data-n="${n}" aria-label="${n} ulduz"><svg><use href="#i-star"/></svg></button>`).join('')}</span></div>`}</div>`;
+  view(`<h1>Kömək birjası <span class="note">yazışmalar oxunmur: kömək burada istənir və təsdiqlənir</span></h1>
+    <div class="grid g-2-1">
+      <div class="card"><div class="ch"><h2>Aktiv sorğular</h2><span class="sub">${h.active.length} sorğu</span></div>
+        <div id="hlist">${h.active.map(card).join('')||'<p class="empty">Açıq sorğu yoxdur.</p>'}</div></div>
+      <div><div class="card" style="margin-bottom:28px"><h2>Kömək istə</h2>
+        ${S.me?'':`<label class="fl" for="hreq">Kim istəyir</label>${sel('hreq','Kim istəyir')}`}
+        <label class="fl" for="htitle">Nə lazımdır</label><input class="f" id="htitle" placeholder="Məsələn: Ödəniş xətasını tapmağa kömək">
+        <label class="fl" for="hdet">Ətraflı</label><textarea class="f" id="hdet" placeholder="Nə baş verir, nə qədər təcilidir"></textarea>
+        <button class="btn" style="margin-top:12px" id="hsend">Sorğu göndər</button></div>
+      <div class="card"><h2 style="margin-bottom:8px">Bu ay ən çox kömək edənlər</h2>
+        ${h.top.map((t,i)=>`<div class="mini"><span style="display:flex;gap:8px;align-items:center">${av(t,'s')}${esc(t.name)}</span><span class="bar"><i style="width:${100*t.n/h.top[0].n}%;background:var(--c2);animation-delay:${i*80}ms"></i></span><span class="small">${t.n}</span></div>`).join('')}</div></div>
+    </div>
+    <div class="card"><div class="ch"><h2>Son təsdiqlənmiş köməklər</h2><span class="sub">AI köməyin ölçüsünü qiymətləndirir: böyük kömək daha çox bal verir</span></div>
+      <table class="tb"><tr><th>Kim kömək etdi</th><th>Kimə</th><th>Nə</th><th>Ölçü</th><th>Qiymət</th><th>Tarix</th></tr>
+      ${h.done.map(d=>`<tr><td>${esc(d.helper_name)}</td><td>${esc(d.req_name)}</td><td>${esc(d.title)}</td><td><span class="chip n">${h.sizes[d.size]||''}</span></td><td>${'★'.repeat(d.rating||0)}</td><td class="muted">${d.done_day}</td></tr>`).join('')}</table></div>`);
+  $('#hsend').onclick=async()=>{const title=$('#htitle').value.trim();if(title.length<3){toast('Nəyə kömək lazım olduğunu yazın');$('#htitle').focus();return}
+    try{await api('/api/help',{method:'POST',body:{requester_id:S.me||+$('#hreq').value,title,details:$('#hdet').value}});toast('Sorğu göndərildi');loadSide();render()}catch(e){toast(e.message)}};
+  document.querySelectorAll('[data-take]').forEach(b=>b.onclick=async()=>{
+    let helper=S.me;if(!helper){const req=h.active.find(r=>r.id===+b.dataset.take).requester_id;helper=emps.find(e=>e.id!==req&&e.id===3)?.id||emps.find(e=>e.id!==req).id}
+    try{await api(`/api/help/${b.dataset.take}/take`,{method:'POST',body:{helper_id:helper}});toast('Sorğu götürüldü');render()}catch(e){toast(e.message)}});
+  document.querySelectorAll('.stars').forEach(s=>{const btns=[...s.children];
+    btns.forEach(b=>{b.onmouseenter=()=>btns.forEach(x=>x.classList.toggle('on',+x.dataset.n<=+b.dataset.n));
+      b.onclick=async()=>{const hid=+s.dataset.hid;const box=$('#hq'+hid);box.querySelector('.stars').outerHTML='<span class="typing"><span></span><span></span><span></span></span>';
+        try{const r=await api(`/api/help/${hid}/confirm`,{method:'POST',body:{rating:+b.dataset.n}});
+          box.classList.add('done');box.querySelector('.hd .chip').outerHTML='<span class="chip good">təsdiqləndi</span>';
+          box.querySelector('.typing').outerHTML=`<span class="chip n size">AI: ${r.size_label} kömək</span>`;
+          box.insertAdjacentHTML('beforeend',`<p class="small muted size" style="margin-top:8px">${esc(r.reason)} Mənbə: ${esc(r.source)}.</p>`);
+          toast('Kömək təsdiqləndi, bal yeniləndi');await refresh(false)}catch(e){toast(e.message)}}});
+    s.onmouseleave=()=>btns.forEach(x=>x.classList.remove('on'))});
+};
+
+VIEWS.bonus=async()=>{
+  const W={output:35,ontime:25,help:25,growth:15};let fund=5000;
+  view(`<h1>Bonus simulyatoru <span class="note">fondu nəticəyə görə ədalətli böl</span></h1>
+    <div class="grid g-1-2">
+      <div class="card"><h2>Parametrlər</h2>
+        <label class="fl" for="fund">Bonus fondu, ₼</label><input class="f" id="fund" type="number" min="100" step="100" value="${fund}">
+        <label class="fl">Kateqoriyaların çəkisi</label>
+        ${Object.entries(S.meta.categories).map(([k,l])=>`<div class="sl"><span class="small">${SHORT[k]}</span><span class="small" id="w-${k}" style="text-align:right">${W[k]}%</span><input type="range" min="0" max="60" value="${W[k]}" data-w="${k}" aria-label="${l} çəkisi"></div>`).join('')}
+        <p class="small muted" style="margin-top:16px">Ümumi balı 40-dan aşağı olan işçi pay almır. Artıq iş saatı bal vermir, ona görə bonus da qazandırmır.</p></div>
+      <div class="card"><div class="ch"><h2>Bölgü</h2><span class="sub" id="bsum"></span></div><div id="btab"></div></div>
+    </div>`);
+  let timer;const load=async()=>{const q=new URLSearchParams({fund,period:P(),...W});if(T())q.set('team',T());
+    const r=await api('/api/bonus?'+q);const max=Math.max(...r.rows.map(x=>x.amount),1);
+    const prev=Object.fromEntries([...document.querySelectorAll('#btab [data-amt]')].map(x=>[x.dataset.id,+x.dataset.v||0]));
+    $('#btab').innerHTML=`<table class="bt"><tr><th>İşçi</th><th>Ən güclü tərəf</th><th>Ümumi bal</th><th></th><th style="text-align:right">Bonus</th></tr>
+      ${r.rows.map(x=>`<tr><td><span style="display:flex;gap:8px;align-items:center">${av(x,'s')}<span>${esc(x.name)}${x.flags.includes('burnout')?' <span class="chip bad">yorğunluq</span>':''}</span></span></td>
+        <td class="small">${SHORT[x.best]} (${x.best_score})</td><td>${x.composite}</td>
+        <td><span class="bar"><i style="width:${100*x.amount/max}%;background:var(--c1);animation:none;transition:width .5s"></i></span></td>
+        <td class="amt"><span data-amt data-id="${x.id}" data-v="${prev[x.id]||0}">${prev[x.id]||0}</span> ₼</td></tr>`).join('')}</table>`;
+    $('#btab').querySelectorAll('[data-amt]').forEach(el=>{const x=r.rows.find(y=>y.id==el.dataset.id);countUp(el,x.amount,600)});
+    $('#bsum').textContent=`${r.rows.filter(x=>x.amount>0).length} nəfər pay alır`};
+  const later=()=>{clearTimeout(timer);timer=setTimeout(load,180)};
+  document.querySelectorAll('[data-w]').forEach(s=>s.oninput=()=>{W[s.dataset.w]=+s.value;$('#w-'+s.dataset.w).textContent=s.value+'%';later()});
+  $('#fund').oninput=e=>{fund=Math.max(100,+e.target.value||0);later()};
+  await load();
+};
+
+VIEWS.ai=async()=>{
+  const sug=['Bu ay kim mükafata layiqdir və niyə?','Kimin iş yükü normadan çoxdur?','Ədalət siqnallarını izah et','Hansı komanda daha çox kömək edir?'];
+  view(`<h1>AI köməkçi <span class="note">${S.meta.ai.enabled?'Gemini '+esc(S.meta.ai.model):'Gemini açarı yoxdur'}</span></h1>
+    <div class="card" style="max-width:860px"><div class="msgs" id="msgs"><div class="msg bot">Salam! Komandanın nəticələri haqqında soruşun. Mən yalnız LAIQ-dəki rəqəmlərə əsaslanıram, qərarı isə siz verirsiniz.</div></div>
+      <div class="sugg">${sug.map(s=>`<button class="btn ghost sm" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+      <div style="display:flex;gap:8px"><input class="f" id="q" placeholder="Sualınızı yazın" aria-label="Sual"><button class="btn" id="ask">Soruş</button></div></div>`);
+  const ask=async q=>{q=q.trim();if(q.length<2)return;const m=$('#msgs');
+    m.insertAdjacentHTML('beforeend',`<div class="msg me">${esc(q)}</div><div class="msg bot" id="wait"><span class="typing"><span></span><span></span><span></span></span></div>`);$('#q').value='';
+    try{const r=await api('/api/ask',{method:'POST',body:{question:q,period:P()}});$('#wait').textContent=r.text}catch(e){$('#wait').textContent=e.message}$('#wait').removeAttribute('id')};
+  $('#ask').onclick=()=>ask($('#q').value);$('#q').onkeydown=e=>e.key==='Enter'&&ask($('#q').value);
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>ask(b.dataset.q));
+};
+
+VIEWS.emas=async()=>{
+  const txt=await api(`/api/emas.csv?period=${P()}`);const rows=String(txt).replace(/^﻿/,'').trim().split(/\r?\n/).map(l=>l.split(','));
+  view(`<h1>ƏMAS tabeli <span class="note">iş vaxtının uçotu, ${S.meta.periods[P()]}</span></h1>
+    <p class="lead">Giriş-çıxış məlumatından avtomatik hazırlanır. Fayl ƏMAS-ın "İş vaxtının uçot tabelinin qeydiyyatı" bölməsi üçün nümunə formatdadır.</p>
+    <div class="card"><div class="ch"><h2>Tabel</h2><span class="sp"></span><a class="btn" href="/api/emas.csv?period=${P()}">CSV yüklə</a></div>
+    <table class="tb"><tr>${rows[0].map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${rows.slice(1).map(r=>`<tr>${r.map((c,i)=>`<td class="${i===5&&+c>0?'down':''}">${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`);
+};
+
+VIEWS.add=async()=>{
+  const opts=S.meta.employees.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('');
+  view(`<h1>Məlumat əlavə et <span class="note">demo üçün: real sistemdə bu məlumat Jira və HR-dan gəlir</span></h1>
+    <div class="grid g-1-1">
+      <div class="card"><h2>Tamamlanan tapşırıq</h2><label class="fl" for="te">İşçi</label><select class="f" id="te">${opts}</select>
+        <label class="fl" for="tt">Tapşırıq</label><input class="f" id="tt" placeholder="Məsələn: Ödəniş səhifəsi">
+        <label class="fl" for="tp">Xal</label><select class="f" id="tp">${[1,2,3,5,8].map(p=>`<option>${p}</option>`).join('')}</select>
+        <label class="fl"><input type="checkbox" id="to" checked> Vaxtında bitdi</label>
+        <button class="btn" style="margin-top:8px" id="tsend">Tapşırığı əlavə et</button></div>
+      <div class="card"><h2>Təşəkkür</h2><label class="fl" for="kf">Kimdən</label><select class="f" id="kf">${opts}</select>
+        <label class="fl" for="kt">Kimə</label><select class="f" id="kt">${opts}</select>
+        <label class="fl" for="km">Mesaj</label><input class="f" id="km" placeholder="Nə üçün təşəkkür edirsən">
+        <button class="btn" style="margin-top:12px" id="ksend">Təşəkkür göndər</button>
+        <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+        <button class="btn ghost" id="reset">Demo məlumatını sıfırla</button></div></div>`);
+  $('#tsend').onclick=async()=>{const title=$('#tt').value.trim();if(!title){toast('Tapşırığın adını yazın');return}
+    try{await api('/api/tasks',{method:'POST',body:{emp_id:+$('#te').value,title,points:+$('#tp').value,ontime:$('#to').checked}});toast('Tapşırıq əlavə olundu');$('#tt').value='';refresh(false)}catch(e){toast(e.message)}};
+  $('#ksend').onclick=async()=>{const message=$('#km').value.trim();if(!message){toast('Mesaj yazın');return}
+    try{await api('/api/kudos',{method:'POST',body:{from_id:+$('#kf').value,to_id:+$('#kt').value,message}});toast('Təşəkkür göndərildi');$('#km').value='';refresh(false)}catch(e){toast(e.message)}};
+  $('#reset').onclick=async()=>{await api('/api/reset',{method:'POST'});toast('Demo məlumatı sıfırlandı');await refresh(false);loadSide()};
+};
+
+/* ================= side feed ================= */
+async function loadSide(){
+  const f=await api(`/api/feed?period=${P()}`);
+  if(S.me){const me=S.meta.employees.find(e=>e.id===S.me);
+    f.notes=f.notes.filter(n=>n.id===S.me);f.appeals=f.appeals.filter(a=>a.emp_id===S.me)}
+  BADGE.help=f.opens.length||'';BADGE.appeals=f.appeals.filter(a=>a.status==='open').length||'';renderNav();
+  const ago=d=>d?String(d).slice(5).replace('-','.'):'';
+  $('#feed').innerHTML=`
+    <div class="fsec"><h3>Bildirişlər</h3>${f.notes.length?'':'<p class="small muted">Yeni bildiriş yoxdur.</p>'}${f.notes.map(n=>`<button class="fi" data-emp="${n.id}"><span class="fic" style="background:${n.kind==='burnout'?'#FFE1E1':'var(--lav)'}"><svg class="i"><use href="#${FLAG[n.kind].ic}"/></svg></span><span><div class="t">${esc(n.title)}</div><div class="s">${esc(n.who)}</div></span></button>`).join('')}</div>
+    <div class="fsec"><h3>Fəaliyyətlər</h3>
+      ${f.appeals.map(a=>`<button class="fi" data-go="appeals">${av(a,'s')}<span><div class="t">${esc(a.name.split(' ')[0])} etiraz etdi</div><div class="s">${esc(a.label)}</div></span></button>`).join('')}
+      ${f.helps.map(h=>`<button class="fi" data-go="help">${av({name:h.helper_name,color:h.helper_color},'s')}<span><div class="t">${esc(h.helper_name.split(' ')[0])} ${esc(h.req_name.split(' ')[0])}-ə kömək etdi</div><div class="s">${esc(h.title)}, ${ago(h.done_day)}</div></span></button>`).join('')}</div>
+    <div class="fsec"><h3>Kömək gözləyənlər</h3>${f.opens.map(h=>`<button class="fi" data-go="help">${av({name:h.req_name,color:h.req_color},'s')}<span><div class="t">${esc(h.title)}</div><div class="s">${esc(h.req_name)}</div></span></button>`).join('')||'<p class="small muted">Hamıya kömək olunub.</p>'}</div>`;
+  $('#feed').querySelectorAll('[data-emp]').forEach(b=>b.onclick=()=>go('person',+b.dataset.emp));
+  $('#feed').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 }
 
-function renderFair(){$('#flags').innerHTML=OV.flags.length?OV.flags.map(f=>`<div class="fl ${f.type==='burnout'?'care':''}"><b>${esc(f.name)} · ${esc(f.title)}</b>${esc(f.text)}<div style="margin-top:8px"><button class="btn l" data-open="${f.id}" style="min-height:36px;padding:6px 12px">Profilə bax</button></div></div>`).join(''):'<p class="muted">Siqnal yoxdur.</p>'}
-
-async function loadTabel(){const txt=await (await api(`/api/emas.csv?period=${P()}`)).text();const rows=txt.replace(/^﻿/,'').trim().split(/\r?\n/).map(l=>l.split(','));
- $('#tabel').innerHTML=rows.map((r,i)=>`<tr>${r.map(c=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('');$('#dl').href=`/api/emas.csv?period=${P()}`}
-
-function show(v){view=v;$$('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$('#ttl').textContent=TITLES[v];
- if(v==='person')loadPerson();if(v==='fair')renderFair();if(v==='emas')loadTabel();if(v==='board')renderBoard()}
-function openPerson(id){personId=id;show('person')}
-
-$$('nav button[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
-$('#tabs').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;$$('#tabs .tab').forEach(t=>t.classList.toggle('on',t===b));renderBoard()};
-$('#period').onchange=refresh;$('#team').onchange=refresh;
-$('#who').onchange=()=>{const m=MGR();$$('[data-mgr]').forEach(b=>b.style.display=m?'':'none');if(!m&&['fair','assistant','emas'].includes(view))show('person');else if(view==='person')loadPerson();toast(m?'Rəhbər görünüşü':'İşçi görünüşü: öz nəticələrinizi rəhbərdən əvvəl görürsünüz')};
-$('#pick').onchange=e=>{personId=+e.target.value;loadPerson()};
-$('#flags').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openPerson(+b.dataset.open)};
-$('#gen').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='Yazılır…';try{const r=await post(`/api/employee/${b.dataset.id}/summary?period=${P()}`);$('#sum').textContent=r.text;$('#sumsrc').textContent='Mənbə: '+r.source}catch(err){toast(err.message)}b.disabled=false;b.textContent='Yenidən yarat'};
-$('#csend').onclick=async e=>{const t=$('#ctext').value.trim();if(!t)return;try{await post(`/api/employee/${e.target.dataset.id}/comment`,{text:t,period:P()});$('#ctext').value='';toast('Şərh əlavə olundu');loadPerson()}catch(err){toast(err.message)}};
-$('#taskf').onsubmit=async e=>{e.preventDefault();try{await post('/api/tasks',{emp_id:+$('#t_emp').value,title:$('#t_title').value,points:+$('#t_pts').value,quality:+$('#t_q').value,ontime:$('#t_on').value==='1'});toast('Tapşırıq əlavə olundu. Reytinqə baxın.');cat='output';$$('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.c==='output'));$('#period').value='2026-12';await refresh();show('board')}catch(err){toast(err.message)}};
-$('#kudf').onsubmit=async e=>{e.preventDefault();try{await post('/api/kudos',{from_id:+$('#k_from').value,to_id:+$('#k_to').value,message:$('#k_msg').value});toast('Təşəkkür göndərildi');cat='help';$$('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.c==='help'));$('#period').value='2026-12';await refresh();show('board')}catch(err){toast(err.message)}};
-const ask=async q=>{if(!q)return;const ch=$('#chat');ch.insertAdjacentHTML('beforeend',`<div class="msg u">${esc(q)}</div><div class="msg a" id="pending">Düşünürəm…</div>`);$('#q').value='';$('#askb').disabled=true;
- try{const r=await post('/api/ask',{question:q,period:P()});$('#pending').textContent=r.text}catch(err){$('#pending').textContent=err.message}$('#pending').removeAttribute('id');$('#askb').disabled=false};
-$('#askf').onsubmit=e=>{e.preventDefault();ask($('#q').value.trim())};
-$('#sugg').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.textContent)};
-$('#reset').onclick=async()=>{await post('/api/reset');rowsEls={};$('#lb').innerHTML='';toast('Demo məlumatı yeniləndi');refresh()};
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(view==='person'&&window._weeks)drawChart(window._weeks)},200)});
-init().catch(e=>{document.querySelector('main').insertAdjacentHTML('afterbegin',`<div class="fl care"><b>Serverə qoşulmaq olmadı</b>${esc(e.message)}</div>`)});
+/* ================= boot ================= */
+async function refresh(rerender=true){
+  S.ov=await api(`/api/overview?period=${P()}&team=${encodeURIComponent(T())}`);
+  if(rerender)render();
 }
+function setTheme(t,anim){S.theme=t;if(anim){document.body.classList.add('themed');setTimeout(()=>document.body.classList.remove('themed'),500)}
+  document.documentElement.dataset.theme=t;localStorage.setItem('laiq-theme',t);
+  $('#tTheme').innerHTML=`<svg class="i"><use href="#${t==='dark'?'i-sun':'i-moon'}"/></svg>`;$('#tTheme').setAttribute('aria-label',t==='dark'?'Gündüz rejimi':'Gecə rejimi')}
+(async function boot(){
+  setTheme(S.theme);
+  $('#tTheme').onclick=()=>setTheme(S.theme==='dark'?'light':'dark',true);
+  $('#tSide').onclick=()=>document.body.classList.toggle('nofeed');
+  S.meta=await api('/api/meta');
+  $('#period').innerHTML=Object.entries(S.meta.periods).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  $('#team').innerHTML+=S.meta.teams.map(t=>`<option>${esc(t)}</option>`).join('');
+  $('#who').innerHTML=`<option value="0">Görünüş: rəhbər</option>`+S.meta.employees.map(e=>`<option value="${e.id}">İşçi: ${esc(e.name)}</option>`).join('');
+  $('#period').onchange=$('#team').onchange=async()=>{await refresh();loadSide()};
+  $('#who').onchange=e=>{S.me=+e.target.value;S.emp=S.me||S.emp;const nav=NAV.find(n=>n.v===S.view);go(S.me&&nav?.mgr?'person':S.view);loadSide()};
+  const [v,id]=location.hash.slice(1).split('/');
+  if(id)S.emp=+id;
+  if(VIEWS[v])S.view=v;
+  await refresh(false);
+  renderNav();$('#crumb').textContent=NAV.find(n=>n.v===S.view)?.t||'';
+  render();loadSide();
+})();
 </script>
 </body>
 </html>

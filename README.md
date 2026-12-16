@@ -73,3 +73,12 @@ tests/          testlər (python -m pytest -q tests)
 3. **Settings → Environment Variables** bölməsinə `GEMINI_API_KEY` əlavə edin, sonra yenidən deploy edin.
 
 Vercel-də verilənlər bazası müvəqqəti qovluqda (`/tmp`) saxlanılır. Server bir müddət boş qalanda demo məlumatı ilkin vəziyyətə qayıdır. Təqdimat üçün bu kifayətdir, real istifadə üçün daimi verilənlər bazası lazım olacaq.
+
+
+## Ədalət mühərriki (yeni)
+
+- **Saxtakarlıq detektoru:** tapşırığı hissələrə bölmə, özünə təyin edib 15 dəqiqədən tez bağlama, 2+ dəfə yenidən açılan iş, qarşılıqlı təşəkkür dövrəsi.
+- **Kömək birjası:** kömək sistemdə istənir, götürülür və kömək alan tərəfindən təsdiqlənir. Gemini köməyin ölçüsünü (kiçik, orta, böyük) qiymətləndirir. Yazışmalar oxunmur.
+- **İzah olunan bal və etiraz:** profildə hər balın mənbəyi görünür, işçi səhv sayılan hadisəyə etiraz edir, rəhbər qəbul edəndə bal yenidən hesablanır.
+- **Bonus simulyatoru:** fond və kateqoriya çəkiləri seçilir, bölgü izahla göstərilir.
+- Gecə rejimi, sağ panelde bildirişlər və fəaliyyət lenti.

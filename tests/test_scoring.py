@@ -3,7 +3,7 @@ import db, scoring
 
 
 def mem():
-    db.DB_PATH = db.DB_PATH.parent / "test.db"
+    db.DB_PATH = db.DB_PATH.parent / "test2.db"
     con = db.connect()
     db.seed(con)
     return con
@@ -31,7 +31,7 @@ def test_burnout_flag():
 
 
 def test_split_does_not_inflate():
-    rows = [{"id": i, "title": "X – hissə %d" % i, "points": 1, "completed": "2026-12-09", "quality": 3} for i in range(9)]
+    rows = [{"id": i, "title": "X – hissə %d" % i, "points": 1, "completed": "2026-12-09", "quality": 3, "appeal_ok": 0, "opened": None, "closed_at": None, "reopens": 0, "self_assigned": 0} for i in range(9)]
     splits = scoring.detect_splitting(rows)
     assert len(splits) == 1
     assert scoring.effective_points(rows, splits) == 3
@@ -52,3 +52,34 @@ def test_template_summary_without_key(monkeypatch):
     s = scoring.all_stats(con, "2026-12")[0]
     text, src = ai.employee_summary(s, "Dekabr 2026")
     assert src == "şablon" and s["name"].split()[0] in text
+
+
+def test_new_fairness_flags():
+    con = mem()
+    st = {s["id"]: s for s in scoring.all_stats(con, "2026-12")}
+    assert "quick" in [f["type"] for f in st[6]["flags"]]
+    assert "reopen" in [f["type"] for f in st[11]["flags"]]
+    assert "ring" in [f["type"] for f in st[8]["flags"]] and "ring" in [f["type"] for f in st[12]["flags"]]
+
+
+def test_explain_matches_score():
+    con = mem()
+    for s in scoring.all_stats(con, "2026-12"):
+        total = sum(e["delta"] for e in s["explain"]["output"])
+        assert abs(min(100, total) - s["scores"]["output"]) <= 1.5, s["name"]
+
+
+def test_appeal_restores_points():
+    con = mem()
+    before = next(s for s in scoring.all_stats(con, "2026-12") if s["id"] == 6)["raw"]["output"]
+    con.execute("UPDATE tasks SET appeal_ok=1 WHERE emp_id=6 AND title LIKE 'Kiçik düzəliş%'")
+    after = next(s for s in scoring.all_stats(con, "2026-12") if s["id"] == 6)["raw"]["output"]
+    con.rollback()
+    assert after > before
+
+
+def test_bonus_sums_to_fund():
+    con = mem()
+    rows = scoring.bonus_split(scoring.all_stats(con, "2026-12"), 5000, dict(output=35, ontime=25, help=25, growth=15))
+    assert abs(sum(r["amount"] for r in rows) - 5000) <= 5 * len(rows)
+    assert all(r["amount"] >= 0 for r in rows)

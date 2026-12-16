@@ -8,20 +8,28 @@ from datetime import date, timedelta
 from pathlib import Path
 
 # Vercel-də yalnız /tmp yazıla biləndir: demo məlumatı hər soyuq başlanğıcda yenidən yaradılır.
-DB_PATH = Path("/tmp/laiq.db") if os.environ.get("VERCEL") else Path(__file__).resolve().parent / "data" / "laiq.db"
+DB_PATH = Path("/tmp/laiq2.db") if os.environ.get("VERCEL") else Path(__file__).resolve().parent / "data" / "laiq2.db"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS employees(
   id INTEGER PRIMARY KEY, name TEXT, role TEXT, team TEXT, level TEXT, color TEXT);
 CREATE TABLE IF NOT EXISTS tasks(
   id INTEGER PRIMARY KEY, emp_id INTEGER, title TEXT, points INTEGER,
-  due TEXT, completed TEXT, quality INTEGER, source TEXT);
+  due TEXT, completed TEXT, quality INTEGER, source TEXT,
+  opened TEXT, closed_at TEXT, reopens INTEGER DEFAULT 0, self_assigned INTEGER DEFAULT 0,
+  appeal_ok INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS kudos(
   id INTEGER PRIMARY KEY, from_id INTEGER, to_id INTEGER, day TEXT, message TEXT);
 CREATE TABLE IF NOT EXISTS attendance(
   emp_id INTEGER, day TEXT, check_in TEXT, check_out TEXT);
 CREATE TABLE IF NOT EXISTS comments(
   id INTEGER PRIMARY KEY, emp_id INTEGER, period TEXT, text TEXT, created TEXT);
+CREATE TABLE IF NOT EXISTS help_requests(
+  id INTEGER PRIMARY KEY, requester_id INTEGER, helper_id INTEGER, title TEXT, details TEXT,
+  created TEXT, status TEXT, rating INTEGER, size TEXT, size_reason TEXT, size_source TEXT, done_day TEXT);
+CREATE TABLE IF NOT EXISTS appeals(
+  id INTEGER PRIMARY KEY, emp_id INTEGER, task_id INTEGER, label TEXT, reason TEXT,
+  status TEXT, created TEXT, note TEXT);
 CREATE TABLE IF NOT EXISTS summaries(
   emp_id INTEGER, period TEXT, text TEXT, source TEXT, PRIMARY KEY(emp_id, period));
 """
@@ -99,7 +107,7 @@ def workdays(start: date, end: date) -> list[date]:
 
 def seed(con: sqlite3.Connection) -> None:
     rng = random.Random(42)
-    for t in ("employees", "tasks", "kudos", "attendance", "comments", "summaries"):
+    for t in ("employees", "tasks", "kudos", "attendance", "comments", "summaries", "help_requests", "appeals"):
         con.execute(f"DELETE FROM {t}")
     for e in EMPLOYEES:
         con.execute("INSERT INTO employees VALUES (?,?,?,?,?,?)", e[:6])
@@ -117,16 +125,32 @@ def seed(con: sqlite3.Connection) -> None:
                 late = rng.random() > ontime
                 due = day + timedelta(days=-rng.randint(1, 3) if late else rng.randint(0, 3))
                 q = max(1, min(5, qual + rng.choice([-1, 0, 0, 0, 1])))
-                con.execute("INSERT INTO tasks(emp_id,title,points,due,completed,quality,source) VALUES (?,?,?,?,?,?,?)",
-                            (eid, rng.choice(TITLES[role]), pts, due.isoformat(), day.isoformat(), q,
-                             rng.choice(["Jira", "Jira", "Trello", "Bitrix24"])))
+                opened = day - timedelta(days=rng.randint(1, 4))
+                reop = 0
+                if prof == "slow" and idx == 1 and rng.random() < 0.6:
+                    reop = rng.choice([2, 3])
+                elif rng.random() < 0.04:
+                    reop = 1
+                add_task(con, eid, rng.choice(TITLES[role]), pts, due, day, q,
+                         rng.choice(["Jira", "Jira", "Trello", "Bitrix24"]),
+                         f"{opened.isoformat()} 10:{rng.randint(0, 59):02d}",
+                         f"{day.isoformat()} {rng.randint(11, 17)}:{rng.randint(0, 59):02d}",
+                         reop, int(rng.random() < 0.3))
                 got += pts
+            if prof == "slow" and idx == 1:
+                # Keyfiyyət problemi: bir neçə iş dəfələrlə geri qaytarılıb
+                con.execute("UPDATE tasks SET reopens=3 WHERE id IN (SELECT id FROM tasks WHERE emp_id=? AND completed>=? "
+                            "ORDER BY id LIMIT 4)", (eid, start.isoformat()))
             if prof == "gamer" and idx == 1:
                 # Bir böyük tapşırıq 9 kiçik hissəyə bölünüb eyni gün bağlanıb
                 gd = days[-3]
                 for k in range(1, 10):
-                    con.execute("INSERT INTO tasks(emp_id,title,points,due,completed,quality,source) VALUES (?,?,?,?,?,?,?)",
-                                (eid, f"Hesabat endpointi – hissə {k}", 1, gd.isoformat(), gd.isoformat(), 3, "Jira"))
+                    add_task(con, eid, f"Hesabat endpointi – hissə {k}", 1, gd, gd, 3, "Jira",
+                             f"{gd.isoformat()} 15:{k:02d}", f"{gd.isoformat()} 15:{k + 20:02d}", 0, 1)
+                # Özünə təyin edib bir neçə dəqiqəyə bağlanan "tez" tapşırıqlar
+                for k, qd in enumerate(days[-8:-2], 1):
+                    add_task(con, eid, f"Kiçik düzəliş #{k}", 2, qd, qd, 3, "Jira",
+                             f"{qd.isoformat()} 14:0{k}", f"{qd.isoformat()} 14:{k + 5:02d}", 0, 1)
             for d in days:
                 cin, cout = hours
                 if prof == "overwork" and d.weekday() < 5 and rng.random() < 0.8:
@@ -136,10 +160,65 @@ def seed(con: sqlite3.Connection) -> None:
                 con.execute("INSERT INTO attendance VALUES (?,?,?,?)", (eid, d.isoformat(), ci, co))
             n_kudos = round(rng.randint(4, 9) * kud_w * (len(days) / 21))
             for _ in range(n_kudos):
-                frm = rng.choice([x[0] for x in EMPLOYEES if x[0] != eid and x[3] == team])
+                frm = rng.choice([x[0] for x in EMPLOYEES if x[0] != eid and x[3] == team and {x[0], eid} != RING])
                 con.execute("INSERT INTO kudos(from_id,to_id,day,message) VALUES (?,?,?,?)",
                             (frm, eid, rng.choice(days).isoformat(), rng.choice(KUDOS_MSG)))
+            if eid in RING and idx == 1:
+                # Qarşılıqlı təşəkkür dövrəsi: iki nəfər bir-birinə tez-tez təşəkkür yazır
+                other = (RING - {eid}).pop()
+                for _ in range(6):
+                    con.execute("INSERT INTO kudos(from_id,to_id,day,message) VALUES (?,?,?,?)",
+                                (other, eid, rng.choice(days).isoformat(), rng.choice(["Təşəkkürlər!", "Super iş!", "Sağ ol!"])))
+    seed_help(con, rng)
     con.commit()
+
+
+def add_task(con, eid, title, pts, due, day, q, source, opened, closed_at, reopens, self_assigned):
+    con.execute("INSERT INTO tasks(emp_id,title,points,due,completed,quality,source,opened,closed_at,reopens,"
+                "self_assigned) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                (eid, title, pts, due.isoformat(), day.isoformat(), q, source, opened, closed_at, reopens, self_assigned))
+
+
+HELP_TOPICS = [
+    ("Ödəniş API-də 500 xətası", "Prod-da ödəniş zamanı 500 qayıdır, loglara birlikdə baxmaq lazımdır.", "large"),
+    ("Figma komponentlərinin quruluşu", "Yeni ekran üçün komponentləri necə qurmaq olar, qısa məsləhət.", "small"),
+    ("Mürəkkəb müştəri şikayəti", "VIP müştəri iki həftədir problemi həll olunmadığını deyir, birlikdə zəng edək.", "medium"),
+    ("SQL sorğusu çox yavaşdır", "Hesabat sorğusu 40 saniyə çəkir, indekslərə baxmaq lazımdır.", "medium"),
+    ("Tender sənədinin yoxlanması", "Sabah təhvil verilməli tender sənədini oxuyub səhvləri göstərmək.", "medium"),
+    ("Yeni işçiyə CRM öyrətmək", "Yeni gələn həmkara CRM-də lead emalını göstərmək.", "medium"),
+    ("Git konflikti", "Merge zamanı konflikt yarandı, həllinə kömək.", "small"),
+    ("Kampaniya mətninə rəy", "Sosial media mətninə qısa rəy lazımdır.", "small"),
+    ("Deploy gecəsi dəstək", "Gecə buraxılışında test və geri qaytarma planı ilə kömək.", "large"),
+    ("Excel modelində formula xətası", "Satış proqnozu cədvəlində formula səhv hesablayır.", "small"),
+    ("Mobil versiyada dizayn sınır", "Kiçik ekranlarda kartlar üst-üstə düşür.", "medium"),
+    ("Müştəri üçün demo hazırlığı", "Sabahkı müştəri görüşü üçün demo ssenarisi və təqdimat.", "large"),
+]
+# Kömək edənlər (çəki): Nigar və Orxan komandanın "yapışqanı"dır
+HELPERS = {3: 6, 9: 5, 2: 3, 5: 2, 4: 2, 1: 1, 10: 1, 8: 1, 7: 1}
+RING = {8, 12}
+SIZE_W = {"small": 1, "medium": 2, "large": 4}
+
+
+def seed_help(con, rng) -> None:
+    team = {e[0]: e[3] for e in EMPLOYEES}
+    dec = workdays(date(2026, 12, 1), TODAY)
+    nov = workdays(date(2026, 11, 1), date(2026, 11, 30))
+    for days, scale in ((nov, 0.6), (dec, 1.0)):
+        for helper, w in HELPERS.items():
+            for _ in range(max(1, round(w * scale))):
+                req = rng.choice([e[0] for e in EMPLOYEES if e[0] != helper and team[e[0]] == team[helper]])
+                title, details, size = rng.choice(HELP_TOPICS)
+                d = rng.choice(days)
+                con.execute("INSERT INTO help_requests(requester_id,helper_id,title,details,created,status,rating,size,"
+                            "size_reason,size_source,done_day) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                            (req, helper, title, details, f"{d.isoformat()} 10:00", "done",
+                             rng.choice([4, 5, 5]) if helper in (3, 9) else rng.choice([3, 4, 5]), size,
+                             "Nümunə məlumat", "nümunə", d.isoformat()))
+    # Açıq və icrada olan sorğular (demo üçün)
+    for req, helper, (title, details, _) in ((1, None, HELP_TOPICS[0]), (11, None, HELP_TOPICS[2]),
+                                             (6, None, HELP_TOPICS[3]), (12, 8, HELP_TOPICS[4])):
+        con.execute("INSERT INTO help_requests(requester_id,helper_id,title,details,created,status) VALUES (?,?,?,?,?,?)",
+                    (req, helper, title, details, f"{TODAY.isoformat()} 09:30", "taken" if helper else "open"))
 
 
 def ensure_seeded(con: sqlite3.Connection) -> None:

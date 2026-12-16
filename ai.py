@@ -119,3 +119,30 @@ def ask(question: str, stats: list[dict], period: str) -> tuple[str, str]:
         return _generate(prompt)
     except Exception as e:
         return f"Gemini cavab vermədi: {e}", "xəta"
+
+
+HELP_KEYWORDS_LARGE = ("prod", "gecə", "deploy", "bütün gün", "təcili", "server", "demo", "müştəri görüşü", "500")
+HELP_KEYWORDS_SMALL = ("qısa", "sual", "rəy", "konflikt", "məsləhət", "formula", "baxış")
+
+
+def classify_help(title: str, details: str) -> tuple[str, str, str]:
+    """Köməyin ölçüsü: (small|medium|large, səbəb, mənbə). Yalnız işçinin özünün yazdığı mətn oxunur."""
+    if _key():
+        prompt = ("Aşağıda bir işçinin həmkarından istədiyi və aldığı kömək təsvir olunub. Köməyin ölçüsünü qiymətləndir: "
+                  "small (15–30 dəqiqə, sual və ya qısa rəy), medium (1–3 saat), large (yarım gün və ya daha çox, "
+                  "kritik problem). Yalnız JSON qaytar: {\"size\": \"small|medium|large\", \"reason\": \"bir qısa cümlə\"}.\n\n"
+                  f"Başlıq: {title}\nTəsvir: {details}")
+        try:
+            text, model = _generate(prompt)
+            text = text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+            data = json.loads(text[text.find("{"): text.rfind("}") + 1])
+            if data.get("size") in ("small", "medium", "large"):
+                return data["size"], str(data.get("reason", ""))[:200], model
+        except Exception:
+            pass
+    low = f"{title} {details}".lower()
+    if any(k in low for k in HELP_KEYWORDS_LARGE):
+        return "large", "Kritik və ya uzun iş əlamətləri var (şablon qiymətləndirmə).", "şablon"
+    if any(k in low for k in HELP_KEYWORDS_SMALL) or len(low) < 60:
+        return "small", "Qısa sual və ya rəy kimi görünür (şablon qiymətləndirmə).", "şablon"
+    return "medium", "Orta həcmli kömək kimi görünür (şablon qiymətləndirmə).", "şablon"
