@@ -126,6 +126,17 @@ label.fl{display:block;font-size:12px;color:var(--ink2);margin:12px 0 6px}
 .mini .lb{display:block;font-size:12px;color:var(--mute);white-space:nowrap}
 .mini .bar{height:4px}
 
+.rr.me,.sw.me{background:var(--blue);color:#1C1C1C;animation:mePulse 1.6s .5s ease-out both}
+.rr.me .rl,.rr.me .n,.sw.me .muted{color:rgba(28,28,28,.55)}
+[data-theme=dark] .rr.me,[data-theme=dark] .sw.me{background:rgba(149,164,252,.18);color:var(--ink)}
+[data-theme=dark] .rr.me .rl,[data-theme=dark] .rr.me .n,[data-theme=dark] .sw.me .muted{color:var(--mute)}
+.you{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:500;vertical-align:1px}
+@keyframes mePulse{0%{box-shadow:0 0 0 0 rgba(149,164,252,.7)}70%{box-shadow:0 0 0 10px rgba(149,164,252,0)}100%{box-shadow:0 0 0 0 rgba(149,164,252,0)}}
+.view>.kpis>*,.view>.grid>*,.view>.rings>*{animation:enter .5s cubic-bezier(.2,.7,.2,1) both}
+.view>*>*:nth-child(2){animation-delay:.06s}.view>*>*:nth-child(3){animation-delay:.12s}.view>*>*:nth-child(4){animation-delay:.18s}
+.view>.grid:nth-of-type(2)>*{animation-delay:.2s}.view>.grid:nth-of-type(3)>*{animation-delay:.3s}
+.kpi{transition:transform .25s ease}.kpi:hover{transform:translateY(-2px)}
+#tTheme svg{transition:transform .5s cubic-bezier(.2,.8,.2,1)}#tTheme.spin svg{transform:rotate(180deg)}
 /* signature: raw vs fair */
 .swap{display:grid;grid-template-columns:1fr;gap:0;position:relative}
 .sw{display:grid;grid-template-columns:28px 24px 1fr auto;gap:10px;align-items:center;padding:7px 8px;border-radius:10px;will-change:transform}
@@ -221,7 +232,7 @@ input[type=range]{accent-color:var(--ink);width:100%}
 <body>
 <div class="app">
   <aside class="side" aria-label="Menyu">
-    <div class="brand"><div class="mark">L</div><div><b>LAIQ</b><small>Alt+F4 komandası</small></div></div>
+    <div class="brand"><div class="mark">L</div><b>LAIQ</b></div>
     <div id="nav"></div>
   </aside>
   <main class="main">
@@ -419,7 +430,7 @@ function renderSwap(mode,animate){
   box.innerHTML=order.slice(0,8).map((id,i)=>{const n=info[id],l=lmap[id];
     const mv=mode==='laiq'?n.rank-l.rank:0;
     const val=mode==='naive'?`${n.tasks} tapşırıq`:`${l.score} bal`;
-    return `<div class="sw" data-id="${id}"><span class="muted small" style="text-align:center">${i+1}</span>${av(n,'s')}<span><b style="font-weight:500">${esc(n.name)}</b> ${l.flags.length&&mode==='laiq'&&!S.me?l.flags.filter(f=>f!=='burnout').map(f=>`<span class="chip warn">${FLAG[f].t}</span>`).join(' '):''}</span>
+    return `<div class="sw ${S.me===id?'me':''}" data-id="${id}"><span class="muted small" style="text-align:center">${i+1}</span>${av(n,'s')}<span><b style="font-weight:500">${esc(n.name)}</b>${S.me===id?'<span class="you">sən</span>':''} ${l.flags.length&&mode==='laiq'&&!S.me?l.flags.filter(f=>f!=='burnout').map(f=>`<span class="chip warn">${FLAG[f].t}</span>`).join(' '):''}</span>
       <span class="small">${val} ${mode==='laiq'&&mv?`<span class="mv ${mv>0?'up':'down'}">${mv>0?'▲':'▼'} ${Math.abs(mv)}</span>`:'<span class="mv"></span>'}</span></div>`}).join('');
   $('#sigNote').textContent=mode==='naive'?'Jira kimi alətlər bağlanan tapşırıqları sayır. Tural tapşırıqları hissələrə bölüb birinci olur.'
     :'LAIQ hissələrə bölünmüş və dərhal bağlanmış işləri tutur, rol normasını nəzərə alır. Tural 10-cu yerə düşür.';
@@ -431,17 +442,21 @@ function renderSwap(mode,animate){
 
 VIEWS.rank=async()=>{
   const cats=S.meta.categories;
-  const draw=()=>{const rows=S.ov.boards[S.cat];
-    $('#rl').innerHTML=rows.map((r,i)=>`<button class="rr" data-emp="${r.id}" style="animation:enter .4s ${i*35}ms both"><span class="n">${r.rank}</span>${av(r)}
-      <span style="min-width:0"><div class="nm">${esc(r.name)}</div><div class="rl">${esc(r.role)}, ${esc(r.team)}</div></span>
+  const draw=(flip)=>{const rows=S.ov.boards[S.cat];
+    const first={};if(flip)$('#rl').querySelectorAll('.rr').forEach(el=>first[el.dataset.emp]=el.getBoundingClientRect().top);
+    $('#rl').innerHTML=rows.map((r,i)=>{const me=S.me===r.id;return `<button class="rr ${me?'me':''}" data-emp="${r.id}" style="${flip?'':`animation:${me?'enter .4s '+i*35+'ms both, mePulse 1.6s '+(i*35+500)+'ms ease-out both':'enter .4s '+i*35+'ms both'}`}"><span class="n">${r.rank}</span>${av(r)}
+      <span style="min-width:0"><div class="nm">${esc(r.name)}${me?'<span class="you">sən</span>':''}</div><div class="rl">${esc(r.role)}, ${esc(r.team)}</div></span>
       <span class="fl">${(S.me&&r.id!==S.me?[]:r.flags).map(f=>`<span class="chip ${FLAG[f].c}">${FLAG[f].t}</span>`).join(' ')}</span>
-      <span class="bar bw"><i style="width:${r.score}%;background:${CAT_COLOR[S.cat]}"></i></span><span class="sc">${r.score}</span></button>`).join('');
-    document.querySelectorAll('#rl [data-emp]').forEach(b=>b.onclick=()=>go('person',+b.dataset.emp))};
+      <span class="bar bw"><i style="width:${r.score}%;background:${CAT_COLOR[S.cat]}"></i></span><span class="sc">${r.score}</span></button>`}).join('');
+    document.querySelectorAll('#rl [data-emp]').forEach(b=>b.onclick=()=>go('person',+b.dataset.emp));
+    if(flip)$('#rl').querySelectorAll('.rr').forEach((el,i)=>{const dy=(first[el.dataset.emp]??el.getBoundingClientRect().top)-el.getBoundingClientRect().top;
+      el.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:650,delay:i*20,easing:'cubic-bezier(.2,.8,.2,1)'})});
+    const meEl=$('#rl .rr.me');if(meEl&&!flip)setTimeout(()=>meEl.scrollIntoView({behavior:'smooth',block:'center'}),450)};
   view(`<h1>Reytinq <span class="note">hər kateqoriyanın öz qalibi var</span></h1>
     <div class="card"><div class="ch"><div class="seg" id="cats">${Object.entries(cats).map(([k,l])=>`<button data-c="${k}" class="${k===S.cat?'on':''}">${l}</button>`).join('')}</div>
-    <span class="sub">Ballar rol normasına görə hesablanır: junior ilə senior ədalətli müqayisə olunur.</span></div><div id="rl" class="rank"></div></div>`);
+    <span class="sub">${S.me?'Sənin yerin vurğulanıb. ':''}Ballar rol normasına görə hesablanır: junior ilə senior ədalətli müqayisə olunur.</span></div><div id="rl" class="rank"></div></div>`);
   draw();
-  $('#cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.cat=b.dataset.c;document.querySelectorAll('#cats button').forEach(x=>x.classList.toggle('on',x===b));draw()};
+  $('#cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.cat=b.dataset.c;document.querySelectorAll('#cats button').forEach(x=>x.classList.toggle('on',x===b));draw(true)};
 };
 
 VIEWS.person=async()=>{
@@ -664,7 +679,7 @@ function setTheme(t,anim){S.theme=t;if(anim){document.body.classList.add('themed
   $('#tTheme').innerHTML=`<svg class="i"><use href="#${t==='dark'?'i-sun':'i-moon'}"/></svg>`;$('#tTheme').setAttribute('aria-label',t==='dark'?'Gündüz rejimi':'Gecə rejimi')}
 (async function boot(){
   setTheme(S.theme);
-  $('#tTheme').onclick=()=>setTheme(S.theme==='dark'?'light':'dark',true);
+  $('#tTheme').onclick=()=>{setTheme(S.theme==='dark'?'light':'dark',true);const b=$('#tTheme');b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin')};
   $('#tSide').onclick=()=>document.body.classList.toggle('nofeed');
   S.meta=await api('/api/meta');
   $('#period').innerHTML=Object.entries(S.meta.periods).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
